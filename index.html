@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Premium Dynamic Match</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600&family=Cairo:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+  --base:#0D0D0C;--raised:#121211;--overlay:#1A1A18;--line:#26241F;
+  --cyber:#08080A;--cyber-card:#0E0E12;--cyber-line:#1C1C22;
+  --gold:#C5A059;--gold-soft:#D6BC85;--burg:#4A1521;--burg-soft:#5E2230;
+  --ink:#F5F5F3;--smoke:#9A968C;--smoke-muted:#6B675F;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--base)}
+body{font-family:'Cairo',system-ui,'Segoe UI',sans-serif;font-weight:300;color:var(--smoke);-webkit-font-smoothing:antialiased;line-height:1.6}
+h1,h2,h3{font-family:'Alexandria',system-ui,sans-serif;font-weight:300;color:var(--ink);letter-spacing:-.01em;line-height:1.25}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit}
+.container{max-width:72rem;margin:0 auto;padding:0 1.25rem}
+.center{text-align:center}
+.eyebrow{font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:var(--smoke-muted);font-weight:500}
+.gold-text{background:linear-gradient(100deg,var(--gold),var(--gold-soft),#fff7e6,var(--gold-soft),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.muted{color:var(--smoke-muted)}
+
+/* أزرار */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;border:none;cursor:pointer;font-size:.9rem;border-radius:999px;padding:.85rem 1.6rem;transition:all .3s var(--ease)}
+.btn-gold{background:linear-gradient(135deg,var(--gold-soft),var(--gold));color:var(--base);font-weight:500}
+.btn-gold:hover{transform:translateY(-2px);box-shadow:0 0 0 1px rgba(197,160,89,.35),0 10px 40px rgba(197,160,89,.18)}
+.btn-ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn-ghost:hover{border-color:var(--gold)}
+.btn-sm{padding:.5rem 1.2rem;font-size:.8rem}
+.btn-block{width:100%;border-radius:1rem;padding:.85rem}
+
+/* زجاج */
+.glass{background:rgba(26,26,24,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(197,160,89,.18);border-radius:2rem}
+
+/* شاشات */
+.view{display:none}
+.view.active{display:block;animation:fade .5s var(--ease)}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* رأس الموقع */
+.site-header{position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);background:rgba(13,13,12,.7);border-bottom:1px solid var(--line)}
+.nav{height:4rem;display:flex;align-items:center;justify-content:space-between}
+.brand{font-family:'Alexandria';font-size:1.15rem;color:var(--ink)}
+.nav-actions{display:flex;align-items:center;gap:.75rem}
+
+/* البطل */
+.glow{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60% 50% at 50% 0%,rgba(74,21,33,.18),transparent 70%)}
+.hero{padding:5rem 0 4rem;text-align:center}
+.hero h1{font-size:clamp(2.3rem,6vw,3.8rem);margin:1.2rem 0}
+.lead{max-width:34rem;margin:1.4rem auto 0;font-size:1.05rem}
+.hero-actions{margin-top:2.2rem;display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap}
+.accent-rule{height:1px;max-width:48rem;margin:1rem auto;background:linear-gradient(90deg,transparent,var(--burg-soft),transparent)}
+
+/* الركائز */
+.grid4{display:grid;grid-template-columns:1fr;gap:1rem;padding:3.5rem 0}
+@media(min-width:640px){.grid4{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1024px){.grid4{grid-template-columns:repeat(4,1fr)}}
+.pillar{padding:1.5rem}
+.pillar .ic{color:var(--gold);font-size:1.4rem;margin-bottom:.75rem}
+.pillar h3{font-size:1.1rem;margin-bottom:.4rem}
+.pillar p{font-size:.85rem}
+
+/* فوتر */
+.site-footer{border-top:1px solid var(--line)}
+.foot{padding:2rem 0;display:flex;flex-direction:column;gap:.75rem;align-items:center;justify-content:space-between;font-size:.85rem;color:var(--smoke)}
+@media(min-width:640px){.foot{flex-direction:row}}
+.foot-links{display:flex;gap:1.25rem;align-items:center}
+.foot a:hover,.foot button:hover{color:var(--ink)}
+.foot button{background:none;border:none;cursor:pointer;color:var(--smoke);font-size:inherit}
+
+/* دخول/تسجيل */
+.screen{min-height:100vh;display:grid;place-items:center;padding:3rem 1.25rem}
+.auth-card{width:100%;max-width:28rem;padding:2rem}
+.tabs{display:flex;background:var(--overlay);border-radius:999px;padding:.25rem;margin:1.5rem 0;gap:.25rem}
+.tab{flex:1;border:none;background:none;cursor:pointer;color:var(--smoke);border-radius:999px;padding:.5rem;font-size:.875rem}
+.tab.active{background:linear-gradient(135deg,var(--gold-soft),var(--gold));color:var(--base);font-weight:500}
+.field{width:100%;background:var(--overlay);border:1px solid var(--line);border-radius:1rem;padding:.75rem 1rem;color:var(--ink);font-size:.875rem;font-family:inherit;margin-bottom:.75rem}
+.field:focus{outline:none;border-color:var(--gold)}
+textarea.field{resize:vertical}
+.agree{display:flex;align-items:flex-start;gap:.5rem;font-size:.75rem;color:var(--smoke);line-height:1.5;margin-bottom:.75rem}
+.agree input{margin-top:.2rem;accent-color:var(--gold)}
+.link-btn{width:100%;background:none;border:none;cursor:pointer;padding:.3rem;font-size:.75rem;color:var(--smoke-muted)}
+.link-gold{color:var(--gold)}
+.mono{font-family:'IBM Plex Mono',monospace}
+
+/* تطبيق العضو */
+.app-header{position:sticky;top:0;z-index:40;background:rgba(13,13,12,.8);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.app-bar{height:3.5rem;display:flex;align-items:center;justify-content:space-between}
+.app-bar .right{display:flex;align-items:center;gap:1rem;font-size:.875rem}
+.coins{color:var(--gold)}
+.section-pad{padding:2rem 0}
+.grid-cards{display:grid;grid-template-columns:1fr;gap:1rem}
+@media(min-width:640px){.grid-cards{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1024px){.grid-cards{grid-template-columns:repeat(3,1fr)}}
+.match-card{padding:1.25rem}
+.match-photo{width:100%;aspect-ratio:1;border-radius:1.5rem;margin-bottom:1rem;display:grid;place-items:center;background:linear-gradient(135deg,#1A1A18,#121211)}
+.match-photo span{font-size:2rem;color:rgba(197,160,89,.4)}
+.card-row{display:flex;align-items:center;justify-content:space-between;font-size:.875rem;color:var(--ink);margin-bottom:.25rem}
+.card-meta{font-size:.78rem;color:var(--smoke);margin-bottom:.25rem}
+.card-bio{font-size:.78rem;color:var(--smoke-muted);margin-bottom:1rem}
+
+/* الشات */
+.chat-wrap{max-width:42rem;margin:0 auto;padding:1.5rem 1.25rem}
+.back-link{background:none;border:none;color:var(--smoke);cursor:pointer;font-size:.875rem;margin-bottom:1rem}
+.chat-box{position:relative;height:60vh;border-radius:2rem;overflow:hidden}
+.watermark{position:absolute;inset:0;pointer-events:none;opacity:.05;z-index:5;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;overflow:hidden}
+.watermark span{font-family:monospace;font-size:.7rem;color:var(--ink);transform:rotate(-30deg);margin:18px 26px;white-space:nowrap}
+.chat-inner{position:relative;z-index:10;height:100%;display:flex;flex-direction:column}
+.chat-head{padding:.75rem 1.25rem;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;font-size:.8rem;color:var(--ink)}
+.msgs{flex:1;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:.75rem}
+.msg{max-width:75%;padding:.5rem 1rem;border-radius:1.25rem;font-size:.875rem}
+.msg.them{align-self:flex-start;background:var(--overlay);border-top-right-radius:.25rem}
+.msg.me{align-self:flex-end;background:rgba(74,21,33,.45);color:var(--ink);border-top-left-radius:.25rem}
+.chat-foot{padding:.5rem .75rem;border-top:1px solid var(--line)}
+.chat-note{font-size:.7rem;color:var(--burg-soft);text-align:center;margin-bottom:.5rem}
+.chat-input-row{display:flex;gap:.5rem}
+.chat-input{flex:1;background:var(--overlay);border:1px solid var(--line);border-radius:999px;padding:.5rem 1rem;color:var(--ink);font-size:.875rem;font-family:inherit}
+.chat-input:focus{outline:none;border-color:var(--gold)}
+
+/* لوحة الإدارة (سايبر) */
+.cyber{background:var(--cyber)}
+.admin-card{width:100%;max-width:24rem;padding:2rem}
+.neon{border:1px solid rgba(197,160,89,.28);box-shadow:inset 0 0 30px rgba(197,160,89,.04)}
+.cyber-glow{position:fixed;inset:0;z-index:-1;background:radial-gradient(50% 40% at 50% 0%,rgba(197,160,89,.06),transparent 70%)}
+.kicker{text-align:center;color:var(--gold);font-family:'IBM Plex Mono',monospace;font-size:.7rem;letter-spacing:.3em;margin-bottom:.5rem}
+.admin-wrap{display:flex;min-height:100vh}
+.admin-aside{width:14rem;flex-shrink:0;border-left:1px solid var(--cyber-line);padding:1.25rem}
+@media(max-width:768px){.admin-aside{display:none}}
+.admin-brand{color:var(--gold);font-family:'IBM Plex Mono',monospace;font-size:.7rem;letter-spacing:.25em;margin-bottom:1.5rem}
+.anav{display:block;width:100%;text-align:right;padding:.5rem .75rem;border-radius:.5rem;border:none;background:none;cursor:pointer;color:var(--smoke);font-size:.875rem;margin-bottom:.25rem}
+.anav:hover{color:var(--ink)}
+.anav.active{background:var(--cyber-card);color:var(--ink)}
+.admin-main{flex:1;padding:1.5rem;overflow-x:hidden}
+.admin-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;gap:1rem}
+.audit-badge{font-size:.68rem;font-family:'IBM Plex Mono',monospace;color:var(--gold);border:1px solid var(--cyber-line);border-radius:999px;padding:.25rem .75rem;white-space:nowrap}
+.cyber-card{background:var(--cyber-card);border:1px solid var(--cyber-line);border-radius:1.5rem;padding:1.25rem}
+.kpi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;margin-bottom:1.5rem}
+@media(min-width:1024px){.kpi-grid{grid-template-columns:repeat(4,1fr)}}
+.kpi-label{font-size:.75rem;color:var(--smoke);margin-bottom:.5rem}
+.kpi{font-family:'IBM Plex Mono',monospace;color:var(--gold);text-shadow:0 0 18px rgba(197,160,89,.35);font-size:1.85rem}
+.kpi.warn{color:var(--burg-soft);text-shadow:none}
+.panel{display:block}
+.panel.hidden{display:none}
+.split{display:grid;grid-template-columns:1fr;gap:1.25rem}
+@media(min-width:768px){.split{grid-template-columns:1fr 1fr}}
+.field-label{font-size:.72rem;color:var(--gold);font-family:'IBM Plex Mono',monospace;margin-bottom:.75rem}
+.kv{display:flex;justify-content:space-between;border-bottom:1px solid var(--cyber-line);padding-bottom:.25rem;margin-bottom:.5rem;font-size:.85rem}
+.kv .k{color:var(--smoke)}.kv .v{color:var(--ink)}
+.docs{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.doc-box{aspect-ratio:3/4;border-radius:.75rem;background:var(--cyber);border:1px solid var(--cyber-line);display:grid;place-items:center;font-size:.75rem;color:var(--smoke-muted);text-align:center;padding:.5rem}
+.row-actions{display:flex;gap:.75rem;margin-top:1rem}
+.placeholder{font-size:.85rem;color:var(--smoke-muted)}
+.promo-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:1rem}
+.hidden{display:none}
+
+@media(prefers-reduced-motion:reduce){.view.active{animation:none}.btn-gold:hover{transform:none}}
+</style>
+</head>
+<body>
+
+<!-- ============ صفحة الهبوط ============ -->
+<section id="landing" class="view active">
+  <div class="glow"></div>
+  <header class="site-header"><div class="container nav">
+    <span class="brand">Premium <span class="gold-text">Match</span></span>
+    <div class="nav-actions">
+      <button class="btn btn-ghost btn-sm" onclick="show('auth')">دخول الأعضاء</button>
+      <button class="btn btn-gold btn-sm" onclick="show('auth');authTab('reg')">ابدأ الآن</button>
+    </div>
+  </div></header>
+
+  <div class="container hero">
+    <p class="eyebrow">منصة زواج موثّقة · خصوصية واضحة</p>
+    <h1>تعارف جادّ يبدأ من<br><span class="gold-text" style="font-weight:500">الثقة والتحقّق</span></h1>
+    <p class="lead">بطاقات بلا أسماء ولا صور حتى القبول المتبادل، توثيق هوية صارم، وحماية معلَنة من الاحتيال.</p>
+    <div class="hero-actions">
+      <button class="btn btn-gold" onclick="show('auth');authTab('reg')">أنشئ حسابك الموثّق</button>
+      <button class="btn btn-ghost" onclick="show('auth')">دخول</button>
+    </div>
+    <p class="muted" style="margin-top:1.5rem;font-size:.75rem">التسجيل مجاني · ٥٠ عملة ترحيبية · تحقّق يدوي للهوية</p>
+  </div>
+
+  <div class="accent-rule"></div>
+
+  <div class="container grid4">
+    <div class="glass pillar"><div class="ic">✦</div><h3>توثيق صارم</h3><p>تحقّق يدوي عبر الهوية وصورة حيّة قبل التفعيل.</p></div>
+    <div class="glass pillar"><div class="ic">◈</div><h3>بطاقات محجوبة</h3><p>الاسم والصورة محجوبان حتى القبول المتبادل.</p></div>
+    <div class="glass pillar"><div class="ic">◆</div><h3>حماية معلَنة</h3><p>فلترة تبادل وسائل التواصل ومراجعة البلاغات.</p></div>
+    <div class="glass pillar"><div class="ic">❖</div><h3>جدّية حقيقية</h3><p>بيان جدّية إلزامي عند التسجيل.</p></div>
+  </div>
+
+  <footer class="site-footer"><div class="container foot">
+    <span class="brand">Premium <span class="gold-text">Match</span></span>
+    <div class="foot-links">
+      <a href="#">الخصوصية</a><a href="#">الشروط</a>
+      <button onclick="show('adminLogin')" style="color:var(--gold)">دخول الإدارة</button>
+    </div>
+    <span class="muted" style="font-size:.75rem">© 2026</span>
+  </div></footer>
+</section>
+
+<!-- ============ دخول/تسجيل الأعضاء ============ -->
+<section id="auth" class="view screen">
+  <div class="glass auth-card">
+    <div class="center"><span class="brand">Premium <span class="gold-text">Match</span></span></div>
+    <div class="tabs">
+      <button id="tabLogin" class="tab active" onclick="authTab('login')">دخول</button>
+      <button id="tabReg" class="tab" onclick="authTab('reg')">حساب جديد</button>
+    </div>
+    <input id="authEmail" type="email" class="field" placeholder="البريد الإلكتروني" />
+    <input id="authPass" type="password" class="field" placeholder="كلمة المرور" />
+    <div id="regFields" class="hidden">
+      <input id="regName" class="field" placeholder="الاسم الكامل" />
+      <textarea id="regPurpose" class="field" rows="2" placeholder="بيان الجدّية: ليش بدك تتعرّف عبر المنصة؟"></textarea>
+      <label class="agree"><input id="regAgree" type="checkbox" />
+        أوافق على الشروط وسياسة الخصوصية، وأقرّ بأنه قد تُخزَّن الرسائل وتُراجَع البلاغات لحماية المنصة من الاحتيال.</label>
+    </div>
+    <button id="authBtn" class="btn btn-gold btn-block" onclick="submitAuth()">متابعة</button>
+    <button id="forgotLink" class="link-btn link-gold" onclick="forgotPassword()">نسيت كلمة المرور؟</button>
+    <button class="link-btn" onclick="show('landing')">رجوع</button>
+  </div>
+</section>
+
+<!-- ============ إعادة تعيين كلمة المرور ============ -->
+<section id="reset" class="view screen">
+  <div class="glass auth-card">
+    <h2 class="center" style="margin-bottom:.5rem">كلمة مرور جديدة</h2>
+    <p class="center muted" style="font-size:.8rem;margin-bottom:1.5rem">اكتب كلمة المرور الجديدة لحسابك</p>
+    <input id="newPass" type="password" class="field" placeholder="كلمة المرور الجديدة" />
+    <button class="btn btn-gold btn-block" onclick="setNewPassword()">حفظ كلمة المرور</button>
+  </div>
+</section>
+
+<!-- ============ تطبيق العضو ============ -->
+<section id="app" class="view">
+  <header class="app-header"><div class="container app-bar">
+    <span class="brand">Premium <span class="gold-text">Match</span></span>
+    <div class="right"><span class="coins">◉ <span id="coins">50</span> عملة</span>
+      <button class="link-btn" style="width:auto" onclick="logout()">خروج</button></div>
+  </div></header>
+
+  <div id="feed" class="container section-pad">
+    <p class="eyebrow">بطاقات تعارف</p>
+    <h2 style="font-size:1.5rem;margin:.25rem 0 1.5rem">اختَر بعناية</h2>
+    <div class="grid-cards" id="cards"></div>
+  </div>
+
+  <div id="chat" class="chat-wrap hidden">
+    <button class="back-link" onclick="openFeed()">→ رجوع للبطاقات</button>
+    <div class="glass chat-box">
+      <div class="watermark" id="wm"></div>
+      <div class="chat-inner">
+        <div class="chat-head"><span>عضو موثّق · ٢٨ · عمّان</span><span class="muted" style="font-size:.75rem">ينتهي خلال ٧ أيام</span></div>
+        <div class="msgs" id="msgs"></div>
+        <div class="chat-foot">
+          <p class="chat-note">حفاظاً على سلامتك، يُمنع تبادل أرقام الهواتف ووسائل التواصل الخارجية.</p>
+          <div class="chat-input-row">
+            <input id="msgInput" class="chat-input" placeholder="اكتب رسالتك..." />
+            <button class="btn btn-gold btn-sm" onclick="sendMsg()">إرسال</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ بوابة الإدارة ============ -->
+<section id="adminLogin" class="view cyber screen">
+  <div class="cyber-glow"></div>
+  <div class="cyber-card neon admin-card">
+    <p class="kicker">CONTROL PANEL</p>
+    <h2 class="center" style="margin-bottom:.25rem">بوابة الإدارة</h2>
+    <p class="center muted" style="font-size:.75rem;margin-bottom:1.5rem">دخول مقيّد للطاقم الموثّق فقط</p>
+    <input id="adminEmail" type="email" class="field mono" placeholder="admin@email" />
+    <input id="adminPass" type="password" class="field mono" placeholder="••••••••" />
+    <button class="btn btn-gold btn-block" onclick="loginAdmin()">دخول آمن</button>
+    <button class="link-btn" onclick="show('landing')">عودة للموقع</button>
+  </div>
+</section>
+
+<!-- ============ لوحة تحكم الأدمن ============ -->
+<section id="admin" class="view cyber">
+  <div class="admin-wrap">
+    <aside class="admin-aside">
+      <p class="admin-brand">ADMIN PANEL</p>
+      <button class="anav active" onclick="adminPanel('overview',this)">نظرة عامة</button>
+      <button class="anav" onclick="adminPanel('kyc',this)">توثيق الهوية</button>
+      <button class="anav" onclick="adminPanel('flags',this)">محادثات مُبلَّغ عنها</button>
+      <button class="anav" onclick="adminPanel('users',this)">المستخدمون</button>
+      <button class="anav" onclick="adminPanel('promo',this)">أكواد الخصم</button>
+      <button class="link-btn" style="text-align:right;margin-top:1.5rem" onclick="logout()">تسجيل خروج</button>
+    </aside>
+    <main class="admin-main">
+      <div class="admin-top">
+        <h2 id="adminTitle" style="font-size:1.5rem">نظرة عامة</h2>
+        <span class="audit-badge">● كل فتح محادثة يُسجَّل (Audit)</span>
+      </div>
+
+      <div id="p-overview" class="panel">
+        <div class="kpi-grid">
+          <div class="cyber-card"><p class="kpi-label">متصل الآن</p><p class="kpi">—</p></div>
+          <div class="cyber-card"><p class="kpi-label">إجمالي الأعضاء</p><p class="kpi">—</p></div>
+          <div class="cyber-card"><p class="kpi-label">مشتركو VIP</p><p class="kpi">—</p></div>
+          <div class="cyber-card"><p class="kpi-label">بانتظار التوثيق</p><p class="kpi warn">—</p></div>
+        </div>
+        <div class="cyber-card">
+          <p style="color:var(--ink);font-size:.9rem;margin-bottom:.75rem">آخر الأحداث المباشرة</p>
+          <p class="placeholder mono" style="font-size:.78rem">بانتظار ربط البيانات اللحظية بعد أول تسجيل دخول حقيقي.</p>
+        </div>
+      </div>
+
+      <div id="p-kyc" class="panel hidden">
+        <div class="cyber-card split">
+          <div>
+            <p class="field-label">بيانات التسجيل</p>
+            <div class="kv"><span class="k">الاسم</span><span class="v">— (سرّي حتى الاعتماد)</span></div>
+            <div class="kv"><span class="k">العمر</span><span class="v">—</span></div>
+            <div class="kv"><span class="k">الإقامة</span><span class="v">—</span></div>
+            <p class="k" style="font-size:.85rem;color:var(--smoke);margin-bottom:.25rem">بيان الجدّية</p>
+            <p style="font-size:.8rem;color:var(--ink)">—</p>
+          </div>
+          <div>
+            <p class="field-label">المستندات الموثّقة</p>
+            <div class="docs"><div class="doc-box">صورة الهوية</div><div class="doc-box">السيلفي الحيّة</div></div>
+          </div>
+        </div>
+        <div class="row-actions">
+          <button class="btn btn-gold btn-sm">اعتماد الحساب</button>
+          <button class="btn btn-ghost btn-sm">رفض مع ذكر السبب</button>
+        </div>
+      </div>
+
+      <div id="p-flags" class="panel hidden">
+        <p class="placeholder" style="margin-bottom:1rem">تظهر هنا المحادثات المُبلَّغ عنها أو المُعلَّمة آلياً. فتح أي محادثة يُسجَّل باسمك ووقته.</p>
+        <div class="cyber-card placeholder">لا توجد بلاغات بعد.</div>
+      </div>
+
+      <div id="p-users" class="panel hidden">
+        <input class="field mono" style="max-width:24rem" placeholder="بحث بالاسم / الإيميل / الهاتف" />
+        <div class="cyber-card placeholder">سيظهر المستخدمون هنا بعد ربط الجدول.</div>
+      </div>
+
+      <div id="p-promo" class="panel hidden">
+        <div class="cyber-card" style="max-width:32rem">
+          <p style="color:var(--ink);font-size:.9rem;margin-bottom:1rem">إنشاء كود خصم</p>
+          <div class="promo-grid">
+            <input class="field mono" placeholder="CODE" />
+            <input class="field mono" placeholder="نسبة %" />
+            <input class="field mono" placeholder="تاريخ الانتهاء" />
+            <input class="field mono" placeholder="حد الاستخدام" />
+          </div>
+          <button class="btn btn-gold btn-sm">إنشاء الكود</button>
+        </div>
+      </div>
+    </main>
+  </div>
+</section>
+
+<script>
+// ============ إعداد Supabase (المفتاح publishable آمن للواجهة) ============
+const SUPABASE_URL = 'https://rswhfjancylsmplmolfg.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_i9WV2kpwREDCKGxk5NnhGA_PAbl-KBo';
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let authMode = 'login';
+
+function show(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+  if(id==='app') buildCards();
+}
+
+function authTab(t){
+  authMode=t; const reg=(t==='reg');
+  document.getElementById('regFields').classList.toggle('hidden',!reg);
+  document.getElementById('forgotLink').classList.toggle('hidden',reg);
+  document.getElementById('authBtn').textContent = reg ? 'إنشاء الحساب' : 'دخول';
+  document.getElementById('tabReg').classList.toggle('active',reg);
+  document.getElementById('tabLogin').classList.toggle('active',!reg);
+}
+
+async function submitAuth(){
+  const email=document.getElementById('authEmail').value.trim();
+  const pass=document.getElementById('authPass').value;
+  if(!email||!pass) return alert('اكتب البريد وكلمة المرور.');
+  if(authMode==='reg'){
+    if(!document.getElementById('regAgree').checked) return alert('لازم توافق على الشروط والخصوصية.');
+    const name=document.getElementById('regName').value.trim();
+    const purpose=document.getElementById('regPurpose').value.trim();
+    const { error } = await db.auth.signUp({ email, password:pass,
+      options:{ data:{ full_name:name, purpose_statement:purpose }, emailRedirectTo: window.location.origin }});
+    if(error) return alert('خطأ: '+error.message);
+    alert('تم! وصلك إيميل تحقّق — افتح الرابط لتفعيل حسابك.');
+    authTab('login');
+  } else { await doLogin(email, pass); }
+}
+
+async function doLogin(email, pass){
+  const { error } = await db.auth.signInWithPassword({ email, password:pass });
+  if(error) return alert('بيانات الدخول غير صحيحة.');
+  const { data: role } = await db.rpc('current_staff_role');
+  if(role) show('admin'); else show('app');
+}
+
+async function loginAdmin(){
+  const email=document.getElementById('adminEmail').value.trim();
+  const pass=document.getElementById('adminPass').value;
+  if(!email||!pass) return alert('اكتب البريد وكلمة المرور.');
+  const { error } = await db.auth.signInWithPassword({ email, password:pass });
+  if(error) return alert('بيانات الدخول غير صحيحة.');
+  const { data: role } = await db.rpc('current_staff_role');
+  if(role) show('admin'); else { alert('هذا الحساب ليس ضمن الطاقم.'); show('app'); }
+}
+
+async function forgotPassword(){
+  const email=document.getElementById('authEmail').value.trim();
+  if(!email) return alert('اكتب بريدك في الخانة أولاً، ثم اضغط "نسيت كلمة المرور".');
+  const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
+  if(error) return alert(error.message);
+  alert('أرسلنا رابط إعادة التعيين على بريدك.');
+}
+async function setNewPassword(){
+  const p=document.getElementById('newPass').value;
+  if(!p) return alert('اكتب كلمة المرور الجديدة.');
+  const { error } = await db.auth.updateUser({ password:p });
+  if(error) return alert(error.message);
+  alert('تم تحديث كلمة المرور.'); show('auth'); authTab('login');
+}
+async function logout(){ await db.auth.signOut(); show('landing'); }
+db.auth.onAuthStateChange((event)=>{ if(event==='PASSWORD_RECOVERY') show('reset'); });
+
+// ============ بطاقات + شات (عرض مبدئي) ============
+const sample=[
+  {age:28,city:'عمّان',edu:'بكالوريوس',bio:'هادئة وأحبّ القراءة والعائلة.'},
+  {age:31,city:'إربد',edu:'ماجستير',bio:'أبحث عن شريك جادّ ومتفهّم.'},
+  {age:26,city:'الزرقاء',edu:'دبلوم',bio:'بسيطة وطموحة.'},
+];
+function buildCards(){
+  const el=document.getElementById('cards'); if(!el||el.childElementCount) return;
+  el.innerHTML=sample.map(p=>`
+    <div class="glass match-card">
+      <div class="match-photo"><span>◈</span></div>
+      <div class="card-row"><span>عضو موثّق</span><span style="color:var(--gold)">${p.age}</span></div>
+      <p class="card-meta">${p.city} · ${p.edu}</p>
+      <p class="card-bio">${p.bio}</p>
+      <button class="btn btn-gold btn-block btn-sm" onclick="openChat()">افتح البطاقة (−100 عملة)</button>
+    </div>`).join('');
+}
+function openChat(){
+  document.getElementById('feed').classList.add('hidden');
+  document.getElementById('chat').classList.remove('hidden');
+  document.getElementById('wm').innerHTML=Array(40).fill('<span>'+new Date().toLocaleDateString()+'</span>').join('');
+  document.getElementById('msgs').innerHTML='<div class="msg them">أهلاً، شرفتني.</div>';
+}
+function openFeed(){ document.getElementById('chat').classList.add('hidden'); document.getElementById('feed').classList.remove('hidden'); }
+function sendMsg(){
+  const i=document.getElementById('msgInput'); const t=i.value.trim(); if(!t) return;
+  if(/(\+?\d[\d \-]{6,}\d)|(snap|insta|whats|واتس|سناب|رقمي)/i.test(t)){ alert('يُمنع تبادل وسائل التواصل الخارجية داخل الشات.'); return; }
+  const m=document.getElementById('msgs');
+  const d=document.createElement('div'); d.className='msg me'; d.textContent=t; m.appendChild(d);
+  m.scrollTop=m.scrollHeight; i.value='';
+}
+
+// ============ لوحة الأدمن ============
+function adminPanel(p, btn){
+  document.querySelectorAll('.panel').forEach(x=>x.classList.add('hidden'));
+  document.getElementById('p-'+p).classList.remove('hidden');
+  const titles={overview:'نظرة عامة',kyc:'توثيق الهوية',flags:'محادثات مُبلَّغ عنها',users:'المستخدمون',promo:'أكواد الخصم'};
+  document.getElementById('adminTitle').textContent=titles[p];
+  document.querySelectorAll('.anav').forEach(n=>n.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+}
+</script>
+</body>
+</html>
