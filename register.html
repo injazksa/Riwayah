@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>إنشاء حساب · دفء</title>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&family=Cairo:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<div class="toasts" id="toasts"></div>
+<div class="screen">
+  <div class="card auth-card">
+    <div class="center" style="margin-bottom:1.3rem"><a class="brand" href="index.html">دفء<b>·</b>Match</a></div>
+    <h2 class="center" style="font-size:1.4rem;margin-bottom:.3rem">إنشاء حساب جديد</h2>
+    <p class="center muted" style="font-size:.83rem;margin-bottom:1.2rem">خطوة وحدة وبتبلّش رحلتك</p>
+    <input id="email" type="email" class="field" placeholder="البريد الإلكتروني" />
+    <input id="pass" type="password" class="field" placeholder="كلمة المرور (٦ أحرف على الأقل)" />
+    <label class="agree"><input id="agree" type="checkbox" /> أوافق على <a class="link-rose" href="legal.html">الشروط وسياسة الخصوصية</a>.</label>
+    <button class="btn btn-primary btn-block" id="btn" onclick="doRegister()">إنشاء الحساب</button>
+    <a class="link-btn" href="login.html" style="display:block;text-align:center">عندك حساب؟ <span class="link-rose">سجّل دخول</span></a>
+  </div>
+</div>
+<script>
+const db=(()=>{try{return supabase.createClient('https://rswhfjancylsmplmolfg.supabase.co','sb_publishable_i9WV2kpwREDCKGxk5NnhGA_PAbl-KBo');}catch(e){return null;}})();
+function toast(m,t){const e=document.createElement('div');e.className='toast '+(t||'');e.textContent=m;document.getElementById('toasts').appendChild(e);setTimeout(()=>e.remove(),4000);}
+function err(msg){
+  if(/already registered|already exists/i.test(msg))return 'هذا البريد مسجّل مسبقاً — سجّل دخول.';
+  if(/at least 6/i.test(msg))return 'كلمة المرور لازم ٦ أحرف على الأقل.';
+  if(/confirm|not confirmed/i.test(msg))return 'أوقف "Confirm email" من إعدادات Supabase ثم أعد المحاولة.';
+  if(/invalid.*email/i.test(msg))return 'صيغة البريد غير صحيحة.';
+  return msg;
+}
+async function doRegister(){
+  if(!db)return toast('مشكلة بالاتصال، تأكد من الإنترنت','err');
+  const email=document.getElementById('email').value.trim();
+  const pass=document.getElementById('pass').value;
+  if(!email||!pass)return toast('اكتب البريد وكلمة المرور','err');
+  if(pass.length<6)return toast('كلمة المرور لازم ٦ أحرف على الأقل','err');
+  if(!document.getElementById('agree').checked)return toast('لازم توافق على الشروط','err');
+  const btn=document.getElementById('btn');btn.textContent='جارٍ الإنشاء...';btn.disabled=true;
+  const {data,error}=await db.auth.signUp({email,password:pass});
+  if(error){btn.textContent='إنشاء الحساب';btn.disabled=false;return toast(err(error.message),'err');}
+  if(!data.session){
+    const r=await db.auth.signInWithPassword({email,password:pass});
+    if(!r.data.session){btn.textContent='إنشاء الحساب';btn.disabled=false;return toast('أوقف "Confirm email" من إعدادات Supabase ثم أعد المحاولة','err');}
+  }
+  location.href='onboarding.html';
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>تجهيز حسابك · دفء</title>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&family=Cairo:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<div class="toasts" id="toasts"></div>
+<div class="screen">
+  <div class="card auth-card">
+    <div class="progress"><span id="bar" style="width:20%"></span></div>
+    <div id="s1"><h2 class="center" style="margin-bottom:.4rem">أهلاً فيك 🌿</h2><p class="center muted" style="font-size:.85rem;margin-bottom:1.2rem">كم سؤال بسيط نتعرّف فيهم عليك.</p><button class="btn btn-primary btn-block" onclick="go(2)">يلّا نبدأ</button></div>
+    <div id="s2" style="display:none">
+      <p class="eyebrow center" style="margin-bottom:.8rem">معلومات أساسية</p>
+      <div class="opt-grid"><div class="opt" data-g="male" onclick="pick(this)">ذكر</div><div class="opt" data-g="female" onclick="pick(this)">أنثى</div></div>
+      <input id="age" type="number" class="field" placeholder="العمر" />
+      <input id="nat" class="field" placeholder="الجنسية" />
+      <input id="res" class="field" placeholder="بلد الإقامة" />
+      <button class="btn btn-primary btn-block" onclick="basics()">متابعة</button>
+    </div>
+    <div id="s3" style="display:none">
+      <p class="eyebrow center" style="margin-bottom:.8rem">عنك وعن هدفك</p>
+      <textarea id="purpose" class="field" rows="2" placeholder="بيان الجدّية: شو هدفك؟"></textarea>
+      <textarea id="bio" class="field" rows="3" placeholder="نبذة عنك واهتماماتك..."></textarea>
+      <button class="btn btn-primary btn-block" onclick="about()">متابعة</button>
+    </div>
+    <div id="s4" style="display:none">
+      <p class="eyebrow center" style="margin-bottom:.5rem">التحقق من الهوية</p>
+      <p class="center muted" style="font-size:.8rem;margin-bottom:1rem">مستنداتك سرّية ومحميّة.</p>
+      <label class="upload" id="upId"><span class="big">🪪</span>صورة الهوية / الجواز<input type="file" accept="image/*" style="display:none" onchange="pf(this,'id')"></label>
+      <label class="upload" id="upSelfie"><span class="big">🤳</span>صورة سيلفي حيّة<input type="file" accept="image/*" capture="user" style="display:none" onchange="pf(this,'selfie')"></label>
+      <button class="btn btn-primary btn-block" id="kbtn" onclick="kyc()">إرسال للتحقق</button>
+    </div>
+    <div id="s5" style="display:none" class="center">
+      <div style="font-size:2.6rem;margin-bottom:.5rem">🎉</div>
+      <h2 style="margin-bottom:.5rem">مبروك! تم إنشاء حسابك</h2>
+      <p class="muted" style="font-size:.88rem;margin-bottom:1.3rem">استلمنا مستندات التحقق، وحسابك قيد المراجعة. بإمكانك التصفّح الآن.</p>
+      <button class="btn btn-primary btn-block" onclick="location.href='app.html'">ادخل المنصة</button>
+    </div>
+  </div>
+</div>
+<script>
+const db=(()=>{try{return supabase.createClient('https://rswhfjancylsmplmolfg.supabase.co','sb_publishable_i9WV2kpwREDCKGxk5NnhGA_PAbl-KBo');}catch(e){return null;}})();
+function toast(m,t){const e=document.createElement('div');e.className='toast '+(t||'');e.textContent=m;document.getElementById('toasts').appendChild(e);setTimeout(()=>e.remove(),4000);}
+let data={};
+// حارس: لازم يكون مسجّل دخول
+(async()=>{ if(!db)return; const {data:{session}}=await db.auth.getSession(); if(!session)location.href='login.html'; })();
+function go(n){[1,2,3,4,5].forEach(i=>document.getElementById('s'+i).style.display='none');document.getElementById('s'+n).style.display='block';document.getElementById('bar').style.width=(n*20)+'%';}
+function pick(el){el.parentElement.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel'));el.classList.add('sel');data.gender=el.dataset.g;}
+async function basics(){
+  data.age=parseInt(document.getElementById('age').value)||null;data.nationality=document.getElementById('nat').value.trim();data.country_of_residence=document.getElementById('res').value.trim();
+  try{const {data:{user}}=await db.auth.getUser();await db.from('profiles').update({gender:data.gender,age:data.age,nationality:data.nationality,country_of_residence:data.country_of_residence}).eq('id',user.id);}catch(e){}
+  go(3);
+}
+async function about(){try{const {data:{user}}=await db.auth.getUser();await db.from('profiles').update({purpose_statement:document.getElementById('purpose').value.trim(),bio:document.getElementById('bio').value.trim()}).eq('id',user.id);}catch(e){}go(4);}
+function pf(input,which){if(input.files[0]){data[which]=input.files[0];document.getElementById(which==='id'?'upId':'upSelfie').classList.add('done');}}
+async function kyc(){
+  if(!data.id||!data.selfie)return toast('ارفع صورة الهوية والسيلفي','err');
+  const b=document.getElementById('kbtn');b.textContent='جارٍ الرفع...';b.disabled=true;
+  try{
+    const {data:{user}}=await db.auth.getUser();
+    const u1=await db.storage.from('verification-docs').upload(`${user.id}/id.jpg`,data.id,{upsert:true});
+    const u2=await db.storage.from('live-selfies').upload(`${user.id}/selfie.jpg`,data.selfie,{upsert:true});
+    if(u1.error||u2.error)throw (u1.error||u2.error);
+    await db.from('verification_docs').insert({user_id:user.id,id_card_url:`${user.id}/id.jpg`,live_selfie_url:`${user.id}/selfie.jpg`});
+  }catch(e){toast('تعذّر الرفع: '+(e.message||'تأكد من إعداد الحاويات'),'err');b.textContent='إرسال للتحقق';b.disabled=false;return;}
+  go(5);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>تسجيل الدخول · دفء</title>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&family=Cairo:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<div class="toasts" id="toasts"></div>
+<div class="screen" id="loginScreen">
+  <div class="card auth-card">
+    <div class="center" style="margin-bottom:1.3rem"><a class="brand" href="index.html">دفء<b>·</b>Match</a></div>
+    <h2 class="center" style="font-size:1.4rem;margin-bottom:1.2rem">تسجيل الدخول</h2>
+    <input id="email" type="email" class="field" placeholder="البريد الإلكتروني" />
+    <input id="pass" type="password" class="field" placeholder="كلمة المرور" />
+    <button class="btn btn-primary btn-block" id="btn" onclick="doLogin()">دخول</button>
+    <button class="link-btn link-rose" onclick="forgot()">نسيت كلمة المرور؟</button>
+    <a class="link-btn" href="register.html" style="display:block;text-align:center">ما عندك حساب؟ <span class="link-rose">أنشئ واحد</span></a>
+  </div>
+</div>
+
+<!-- يظهر فقط عند فتح رابط الاستعادة من الإيميل -->
+<div class="screen" id="resetScreen" style="display:none">
+  <div class="card auth-card">
+    <h2 class="center" style="margin-bottom:.9rem">كلمة مرور جديدة</h2>
+    <input id="newPass" type="password" class="field" placeholder="كلمة المرور الجديدة" />
+    <button class="btn btn-primary btn-block" onclick="setNew()">حفظ</button>
+  </div>
+</div>
+
+<script>
+const db=(()=>{try{return supabase.createClient('https://rswhfjancylsmplmolfg.supabase.co','sb_publishable_i9WV2kpwREDCKGxk5NnhGA_PAbl-KBo');}catch(e){return null;}})();
+function toast(m,t){const e=document.createElement('div');e.className='toast '+(t||'');e.textContent=m;document.getElementById('toasts').appendChild(e);setTimeout(()=>e.remove(),4000);}
+async function doLogin(){
+  if(!db)return toast('مشكلة بالاتصال','err');
+  const email=document.getElementById('email').value.trim(),pass=document.getElementById('pass').value;
+  if(!email||!pass)return toast('اكتب البريد وكلمة المرور','err');
+  const btn=document.getElementById('btn');btn.textContent='جارٍ الدخول...';btn.disabled=true;
+  const {error}=await db.auth.signInWithPassword({email,password:pass});
+  if(error){btn.textContent='دخول';btn.disabled=false;
+    return toast(/confirm/i.test(error.message)?'فعّل بدون تحقق من إعدادات Supabase':'بيانات الدخول غير صحيحة','err');}
+  const {data:role}=await db.rpc('current_staff_role');
+  location.href = role ? 'admin.html' : 'app.html';
+}
+async function forgot(){
+  if(!db)return; const email=document.getElementById('email').value.trim();
+  if(!email)return toast('اكتب بريدك في الخانة أولاً','err');
+  const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:window.location.href});
+  if(error)return toast(error.message,'err'); toast('أرسلنا رابط إعادة التعيين على بريدك','ok');
+}
+async function setNew(){
+  const p=document.getElementById('newPass').value; if(!p)return toast('اكتب كلمة المرور','err');
+  const {error}=await db.auth.updateUser({password:p}); if(error)return toast(error.message,'err');
+  toast('تم التحديث','ok'); document.getElementById('resetScreen').style.display='none';document.getElementById('loginScreen').style.display='grid';
+}
+if(db)db.auth.onAuthStateChange((e)=>{if(e==='PASSWORD_RECOVERY'){document.getElementById('loginScreen').style.display='none';document.getElementById('resetScreen').style.display='grid';}});
+</script>
+</body>
+</html>
