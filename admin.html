@@ -6,6 +6,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&family=Cairo:wght@300;400;500;600&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="styles.css" />
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+.badge{font-size:.7rem;padding:.15rem .6rem;border-radius:999px}
+.b-active{background:#E3F0E5;color:#3C7A4A}.b-pending{background:#FBEFD8;color:#9A7320}.b-banned{background:#F6DEDA;color:#B5483A}
+.urow{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.8rem;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.urow:last-child{border-bottom:none}
+.kpi-card{cursor:pointer;transition:transform .2s}.kpi-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.imglink{display:inline-block;margin-top:.4rem;font-size:.8rem;color:var(--rose);text-decoration:underline}
+</style>
 </head>
 <body>
 <div class="toasts" id="toasts"></div>
@@ -27,24 +35,44 @@
   <div class="admin-wrap">
     <aside class="admin-aside">
       <p class="admin-brand">لوحة الإدارة</p>
-      <button class="anav active" onclick="panel('overview',this)">نظرة عامة</button>
-      <button class="anav" onclick="panel('kyc',this)">توثيق الهوية</button>
-      <button class="link-btn" style="text-align:right;margin-top:1.2rem" onclick="logout()">خروج</button>
+      <button class="anav active" data-p="overview" onclick="go('overview',this)">📊 نظرة عامة</button>
+      <button class="anav" data-p="kyc" onclick="go('kyc',this)">🪪 توثيق الهوية</button>
+      <button class="anav" data-p="users" onclick="go('users',this)">👥 المستخدمون</button>
+      <button class="anav" data-p="reports" onclick="go('reports',this)">🚩 البلاغات</button>
+      <button class="link-btn" style="text-align:right;margin-top:1.2rem" onclick="logout()">🚪 خروج</button>
     </aside>
     <main class="admin-main">
-      <div class="admin-top"><h2 id="title" style="font-size:1.4rem">نظرة عامة</h2><span class="audit-badge">● كل فتح محادثة يُسجَّل</span></div>
+      <div class="admin-top"><h2 id="title" style="font-size:1.4rem">نظرة عامة</h2><span class="audit-badge">● مالك النظام — تحكّم كامل</span></div>
+
+      <!-- نظرة عامة -->
       <div id="p-overview">
         <div class="kpi-grid">
-          <div class="card" style="padding:1.1rem"><p class="kpi-label">إجمالي الأعضاء</p><p class="kpi" id="k_total">—</p></div>
-          <div class="card" style="padding:1.1rem"><p class="kpi-label">مفعّلون</p><p class="kpi" id="k_active">—</p></div>
-          <div class="card" style="padding:1.1rem"><p class="kpi-label">VIP</p><p class="kpi" id="k_vip">—</p></div>
-          <div class="card" style="padding:1.1rem"><p class="kpi-label">بانتظار التوثيق</p><p class="kpi" id="k_pend">—</p></div>
+          <div class="card kpi-card" style="padding:1.1rem" onclick="go('users')"><p class="kpi-label">إجمالي الأعضاء</p><p class="kpi" id="k_total">—</p></div>
+          <div class="card kpi-card" style="padding:1.1rem" onclick="go('users')"><p class="kpi-label">مفعّلون</p><p class="kpi" id="k_active">—</p></div>
+          <div class="card kpi-card" style="padding:1.1rem" onclick="go('users')"><p class="kpi-label">VIP</p><p class="kpi" id="k_vip">—</p></div>
+          <div class="card kpi-card" style="padding:1.1rem" onclick="go('kyc')"><p class="kpi-label">بانتظار التوثيق</p><p class="kpi" id="k_pend">—</p></div>
         </div>
-        <div class="card" style="padding:1.2rem"><p style="color:var(--ink);margin-bottom:.4rem">مرحباً بك في لوحتك</p><p class="placeholder">روح لقسم "توثيق الهوية" لمراجعة الحسابات الجديدة واعتمادها.</p></div>
+        <div class="card" style="padding:1.2rem"><p style="color:var(--ink);margin-bottom:.4rem">أهلاً بك في مركز التحكّم</p><p class="placeholder">اضغط أي بطاقة فوق أو أي قسم من القائمة لإدارة المنصة: اعتماد التوثيق، إدارة وحظر الأعضاء، ومراجعة البلاغات.</p></div>
       </div>
+
+      <!-- توثيق الهوية -->
       <div id="p-kyc" style="display:none">
-        <p class="placeholder" style="margin-bottom:1rem">الحسابات اللي رفعت مستندات وبانتظار الاعتماد:</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+          <p class="placeholder">الحسابات اللي رفعت مستندات وبانتظار الاعتماد:</p>
+          <button class="btn btn-ghost btn-sm" onclick="loadKyc()">تحديث</button>
+        </div>
         <div id="kycList"><p class="placeholder">جارٍ التحميل...</p></div>
+      </div>
+
+      <!-- المستخدمون -->
+      <div id="p-users" style="display:none">
+        <input class="search" id="uSearch" placeholder="ابحث بالاسم أو الإيميل..." oninput="renderUsers()" />
+        <div class="card" id="usersList" style="padding:.3rem .3rem"><p class="placeholder" style="padding:1rem">جارٍ التحميل...</p></div>
+      </div>
+
+      <!-- البلاغات -->
+      <div id="p-reports" style="display:none">
+        <div id="reportsList"><p class="placeholder">جارٍ التحميل...</p></div>
       </div>
     </main>
   </div>
@@ -52,7 +80,8 @@
 
 <script>
 const db=(()=>{try{return supabase.createClient('https://rswhfjancylsmplmolfg.supabase.co','sb_publishable_i9WV2kpwREDCKGxk5NnhGA_PAbl-KBo');}catch(e){return null;}})();
-function toast(m,t){const e=document.createElement('div');e.className='toast '+(t||'');e.textContent=m;document.getElementById('toasts').appendChild(e);setTimeout(()=>e.remove(),3800);}
+function toast(m,t){const e=document.createElement('div');e.className='toast '+(t||'');e.textContent=m;document.getElementById('toasts').appendChild(e);setTimeout(()=>e.remove(),4000);}
+let usersCache=[];
 
 (async function(){ if(!db)return; try{const {data:{session}}=await db.auth.getSession(); if(session){const {data:role}=await db.rpc('current_staff_role'); if(role)enterDash();}}catch(e){} })();
 
@@ -67,10 +96,13 @@ async function loginAdmin(){
 }
 function enterDash(){document.getElementById('loginScreen').style.display='none';document.getElementById('dash').style.display='block';loadStats();}
 async function logout(){if(db)await db.auth.signOut();document.getElementById('dash').style.display='none';document.getElementById('loginScreen').style.display='grid';}
-function panel(p,btn){document.getElementById('p-overview').style.display=p==='overview'?'block':'none';document.getElementById('p-kyc').style.display=p==='kyc'?'block':'none';
-  document.getElementById('title').textContent=p==='kyc'?'توثيق الهوية':'نظرة عامة';
-  document.querySelectorAll('.anav').forEach(n=>n.classList.remove('active'));if(btn)btn.classList.add('active');
-  if(p==='kyc')loadKyc();}
+
+function go(p,btn){
+  ['overview','kyc','users','reports'].forEach(x=>document.getElementById('p-'+x).style.display=x===p?'block':'none');
+  document.getElementById('title').textContent={overview:'نظرة عامة',kyc:'توثيق الهوية',users:'المستخدمون',reports:'البلاغات'}[p];
+  document.querySelectorAll('.anav').forEach(n=>n.classList.toggle('active',n.dataset.p===p));
+  if(p==='kyc')loadKyc(); if(p==='users')loadUsers(); if(p==='reports')loadReports();
+}
 
 async function loadStats(){
   try{
@@ -85,24 +117,32 @@ async function loadStats(){
   }catch(e){}
 }
 
+// ===== توثيق الهوية (عرض الصور بمرونة) =====
+async function signed(bucket,path){ try{const {data,error}=await db.storage.from(bucket).createSignedUrl(path,600);if(error||!data)return null;return data.signedUrl;}catch(e){return null;} }
+function imgFail(img){img.style.display='none';const a=img.parentElement.querySelector('.imglink');if(a)a.style.display='inline-block';}
 async function loadKyc(){
   const list=document.getElementById('kycList');list.innerHTML='<p class="placeholder">جارٍ التحميل...</p>';
   try{
-    const {data,error}=await db.from('verification_docs')
-      .select('id,user_id,id_card_url,live_selfie_url,status, profiles(full_name,age,country_of_residence,purpose_statement)')
-      .eq('status','pending');
+    const {data:docs,error}=await db.from('verification_docs').select('id,user_id,id_card_url,live_selfie_url,status').eq('status','pending');
     if(error)throw error;
-    if(!data||!data.length){list.innerHTML='<p class="placeholder">ما في طلبات توثيق بانتظار المراجعة.</p>';return;}
+    if(!docs||!docs.length){list.innerHTML='<p class="placeholder">ما في طلبات توثيق بانتظار المراجعة.</p>';return;}
     list.innerHTML='';
-    for(const d of data){
-      let idUrl='',selfieUrl='';
-      try{idUrl=(await db.storage.from('verification-docs').createSignedUrl(d.id_card_url,300)).data?.signedUrl||'';}catch(e){}
-      try{selfieUrl=(await db.storage.from('live-selfies').createSignedUrl(d.live_selfie_url,300)).data?.signedUrl||'';}catch(e){}
-      const pr=d.profiles||{};
+    for(const d of docs){
+      let pr={};try{const r=await db.from('profiles').select('full_name,email,age,country_of_residence,purpose_statement').eq('id',d.user_id).single();pr=r.data||{};}catch(e){}
+      const idUrl=await signed('verification-docs',d.id_card_url);
+      const selfieUrl=await signed('live-selfies',d.live_selfie_url);
       const el=document.createElement('div');el.className='kyc-item';
-      el.innerHTML=`<div style="display:flex;justify-content:space-between"><b style="color:var(--ink)">${pr.full_name||'عضو'}</b><span class="muted" style="font-size:.8rem">${pr.country_of_residence||''} · ${pr.age||''}</span></div>
-        <p class="muted" style="font-size:.82rem;margin:.4rem 0">${pr.purpose_statement||''}</p>
-        <div class="kyc-imgs"><img src="${idUrl}" alt="الهوية"/><img src="${selfieUrl}" alt="السيلفي"/></div>
+      el.innerHTML=`
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:.3rem">
+          <b style="color:var(--ink)">${pr.full_name||'عضو'}</b>
+          <span class="muted" style="font-size:.8rem">${pr.email||''}</span>
+        </div>
+        <p class="muted" style="font-size:.82rem;margin:.3rem 0">${pr.country_of_residence||''} ${pr.age?'· '+pr.age+' سنة':''}</p>
+        <p style="font-size:.82rem;color:var(--ink);margin-bottom:.3rem">${pr.purpose_statement||''}</p>
+        <div class="kyc-imgs">
+          <div>${idUrl?`<img src="${idUrl}" onerror="imgFail(this)"><a class="imglink" href="${idUrl}" target="_blank" style="display:none">فتح صورة الهوية ↗</a>`:'<p class="placeholder">تعذّر تحميل صورة الهوية</p>'}</div>
+          <div>${selfieUrl?`<img src="${selfieUrl}" onerror="imgFail(this)"><a class="imglink" href="${selfieUrl}" target="_blank" style="display:none">فتح السيلفي ↗</a>`:'<p class="placeholder">تعذّر تحميل السيلفي</p>'}</div>
+        </div>
         <div style="display:flex;gap:.7rem"><button class="btn btn-primary btn-sm" onclick="approve('${d.id}','${d.user_id}',this)">اعتماد الحساب</button><button class="btn btn-ghost btn-sm" onclick="reject('${d.id}',this)">رفض</button></div>`;
       list.appendChild(el);
     }
@@ -114,10 +154,48 @@ async function approve(docId,userId,btn){
     await db.from('profiles').update({account_status:'active'}).eq('id',userId);
     await db.from('verification_docs').update({status:'approved'}).eq('id',docId);
     toast('تم اعتماد الحساب ✓','ok');btn.closest('.kyc-item').remove();loadStats();
-  }catch(e){toast('تعذّر الاعتماد','err');btn.textContent='اعتماد الحساب';btn.disabled=false;}
+  }catch(e){toast('تعذّر الاعتماد: '+(e.message||''),'err');btn.textContent='اعتماد الحساب';btn.disabled=false;}
 }
-async function reject(docId,btn){
-  try{await db.from('verification_docs').update({status:'rejected'}).eq('id',docId);toast('تم الرفض','ok');btn.closest('.kyc-item').remove();}catch(e){toast('تعذّر الرفض','err');}
+async function reject(docId,btn){try{await db.from('verification_docs').update({status:'rejected'}).eq('id',docId);toast('تم الرفض','ok');btn.closest('.kyc-item').remove();}catch(e){toast('تعذّر الرفض','err');}}
+
+// ===== المستخدمون (إدارة وحظر) =====
+async function loadUsers(){
+  try{
+    const {data,error}=await db.from('profiles').select('id,full_name,email,gender,age,country_of_residence,account_status,is_vip').order('created_at',{ascending:false}).limit(200);
+    if(error)throw error; usersCache=data||[]; renderUsers();
+  }catch(e){document.getElementById('usersList').innerHTML='<p class="placeholder" style="padding:1rem">تعذّر التحميل</p>';}
+}
+function renderUsers(){
+  const q=(document.getElementById('uSearch').value||'').trim();
+  const list=usersCache.filter(u=>!q||(u.full_name||'').includes(q)||(u.email||'').includes(q));
+  const el=document.getElementById('usersList');
+  if(!list.length){el.innerHTML='<p class="placeholder" style="padding:1rem">لا نتائج.</p>';return;}
+  el.innerHTML=list.map(u=>{
+    const st=u.account_status; const badge=st==='active'?'<span class="badge b-active">مفعّل</span>':st==='banned'?'<span class="badge b-banned">محظور</span>':'<span class="badge b-pending">قيد المراجعة</span>';
+    let act = st==='banned'
+      ? `<button class="btn btn-soft btn-sm" onclick="setStatus('${u.id}','active',this)">إلغاء الحظر</button>`
+      : `<button class="btn btn-ghost btn-sm" onclick="setStatus('${u.id}','banned',this)">حظر</button>`;
+    if(st==='pending') act=`<button class="btn btn-primary btn-sm" onclick="setStatus('${u.id}','active',this)">تفعيل</button>`+act;
+    return `<div class="urow"><div><div style="color:var(--ink);font-size:.9rem">${u.full_name||'عضو'} ${u.is_vip?'⭐':''}</div><div class="muted" style="font-size:.76rem">${u.email||''} · ${u.country_of_residence||''} ${u.age?'· '+u.age:''}</div></div><div style="display:flex;align-items:center;gap:.5rem">${badge}${act}</div></div>`;
+  }).join('');
+}
+async function setStatus(id,status,btn){
+  btn.disabled=true;
+  try{const {error}=await db.from('profiles').update({account_status:status}).eq('id',id);if(error)throw error;
+    toast(status==='banned'?'تم حظر العضو':'تم التفعيل','ok');
+    const u=usersCache.find(x=>x.id===id);if(u)u.account_status=status;renderUsers();loadStats();
+  }catch(e){toast('تعذّر التنفيذ: '+(e.message||''),'err');btn.disabled=false;}
+}
+
+// ===== البلاغات =====
+async function loadReports(){
+  const el=document.getElementById('reportsList');el.innerHTML='<p class="placeholder">جارٍ التحميل...</p>';
+  try{
+    const {data,error}=await db.from('reports').select('id,reason,status,chat_id,created_at').order('created_at',{ascending:false}).limit(100);
+    if(error)throw error;
+    if(!data||!data.length){el.innerHTML='<p class="placeholder">لا بلاغات بعد.</p>';return;}
+    el.innerHTML=data.map(r=>`<div class="kyc-item"><div style="display:flex;justify-content:space-between"><b style="color:var(--ink)">بلاغ</b><span class="muted" style="font-size:.78rem">${new Date(r.created_at).toLocaleString('ar')}</span></div><p style="font-size:.85rem;margin:.4rem 0">${r.reason||'بدون سبب'}</p><span class="badge b-pending">${r.status||'open'}</span></div>`).join('');
+  }catch(e){el.innerHTML='<p class="placeholder">تعذّر التحميل</p>';}
 }
 </script>
 </body>

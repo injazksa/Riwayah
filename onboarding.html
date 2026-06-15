@@ -56,7 +56,7 @@ async function basics(){
   go(3);
 }
 async function about(){try{const {data:{user}}=await db.auth.getUser();await db.from('profiles').update({purpose_statement:document.getElementById('purpose').value.trim(),bio:document.getElementById('bio').value.trim()}).eq('id',user.id);}catch(e){}go(4);}
-function pf(input,which){if(input.files[0]){data[which]=input.files[0];document.getElementById(which==='id'?'upId':'upSelfie').classList.add('done');}}
+function pf(input,which){if(input.files[0]){data[which]=input.files[0];const box=document.getElementById(which==='id'?'upId':'upSelfie');box.classList.add('done');box.querySelector('.big').textContent='✓';box.lastChild.nodeValue=' تم اختيار: '+input.files[0].name;}}
 async function kyc(){
   if(!data.id||!data.selfie)return toast('ارفع صورة الهوية والسيلفي','err');
   const b=document.getElementById('kbtn');b.textContent='جارٍ الرفع...';b.disabled=true;
@@ -67,6 +67,7 @@ async function kyc(){
     if(u1.error||u2.error)throw (u1.error||u2.error);
     await db.from('verification_docs').insert({user_id:user.id,id_card_url:`${user.id}/id.jpg`,live_selfie_url:`${user.id}/selfie.jpg`});
   }catch(e){toast('تعذّر الرفع: '+(e.message||'تأكد من إعداد الحاويات'),'err');b.textContent='إرسال للتحقق';b.disabled=false;return;}
+  toast('تم رفع صورك بنجاح ✓','ok');
   go(5);
 }
 </script>
