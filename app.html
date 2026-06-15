@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>دفء · Match</title>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&family=Cairo:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<div class="toasts" id="toasts"></div>
+
+<div class="app-top"><div class="container app-top-in">
+  <span class="brand" id="appTitle">عالم</span>
+  <span class="muted" id="coins" style="font-size:.85rem">◉ —</span>
+</div></div>
+
+<div class="app-content container" style="padding-top:1.2rem">
+  <!-- عالم -->
+  <div id="t-world" style="display:block">
+    <div class="cafe-hero"><h2>كافية الروح ☕</h2><p id="welcome">تصفّح بهدوء، ولو حدا عجبك ابعثله طلب تعارف.</p></div>
+    <input class="search" placeholder="ابحث..." oninput="filterPeople(this.value)" />
+    <div class="people" id="people"><p class="placeholder">جارٍ التحميل...</p></div>
+  </div>
+  <!-- نفس -->
+  <div id="t-nafs" style="display:none">
+    <div class="nafs-banner"><h3>نَفَس 🌙</h3><p>اكتب لِمن في خاطرك. مجهول للآخرين، وتُراجَع البلاغات للسلامة.</p></div>
+    <div class="composer">
+      <p style="font-size:.78rem;color:var(--muted);margin-bottom:.4rem">أكتب لِـ:</p>
+      <div class="persona-row" id="personas">
+        <button class="persona sel" data-p="نفسي">نفسي</button><button class="persona" data-p="صديق">صديق</button>
+        <button class="persona" data-p="حبيب غائب">حبيب غائب</button><button class="persona" data-p="والدي">والدي</button>
+        <button class="persona" data-p="والدتي">والدتي</button><button class="persona" data-p="شخص رحل">شخص رحل</button><button class="persona" data-p="المستقبل">المستقبل</button>
+      </div>
+      <textarea id="nafsText" class="field" rows="3" placeholder="اكتب رسالتك..." style="margin-bottom:.3rem"></textarea>
+      <div class="moods" id="moods"><button class="mood" data-m="😢">😢</button><button class="mood" data-m="❤️">❤️</button><button class="mood" data-m="😂">😂</button><button class="mood sel" data-m="🤍">🤍</button><button class="mood" data-m="😮">😮</button></div>
+      <div class="share-toggle"><div class="opt sel" id="sh-pub" onclick="setShare(true)">عامة</div><div class="opt" id="sh-prv" onclick="setShare(false)">خاصة لي</div></div>
+      <button class="btn btn-primary btn-block" onclick="postNafs()">انشر</button>
+    </div>
+    <div id="nafsFeed"></div>
+  </div>
+  <!-- رسائل -->
+  <div id="t-messages" style="display:none">
+    <div id="threads"><h2 style="font-size:1.3rem;margin-bottom:.8rem">رسائلك</h2><p class="placeholder" id="threadsEmpty">جارٍ التحميل...</p></div>
+    <div id="chatView" style="display:none">
+      <button class="link-btn" style="width:auto;text-align:right" onclick="closeChat()">→ رجوع</button>
+      <div class="card" style="height:62vh;display:flex;flex-direction:column;overflow:hidden">
+        <div style="padding:.7rem 1.1rem;border-bottom:1px solid var(--line);color:var(--ink);font-size:.85rem" id="chatTitle">محادثة</div>
+        <div style="flex:1;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:.6rem" id="msgs"></div>
+        <div style="padding:.5rem .7rem;border-top:1px solid var(--line)">
+          <p style="font-size:.7rem;color:var(--rose-deep);text-align:center;margin-bottom:.45rem">يُمنع تبادل وسائل التواصل الخارجية.</p>
+          <div style="display:flex;gap:.5rem"><input id="msgInput" class="search" style="margin:0" placeholder="اكتب رسالتك..." /><button class="btn btn-primary btn-sm" onclick="sendMsg()">إرسال</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- حسابي -->
+  <div id="t-profile" style="display:none">
+    <div class="profile-head"><div class="profile-ava" id="pAva">·</div><h2 style="font-size:1.3rem" id="pName">حسابي</h2><p class="muted" id="pStatus" style="font-size:.85rem">—</p></div>
+    <div class="card" style="padding:1rem;margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between">
+      <div><p style="color:var(--ink);font-size:.9rem">ادعُ أصدقاءك 🎁</p><p class="muted" style="font-size:.76rem">نقاط ومزايا لكل صديق ينضمّ</p></div>
+      <button class="btn btn-soft btn-sm" onclick="copyInvite()">نسخ الرابط</button>
+    </div>
+    <div class="vip-cta"><h3>باقة النخبة ✨</h3><p style="font-size:.82rem;opacity:.95;margin-bottom:.8rem">شارة ذهبية ومزايا حصرية</p><button class="btn btn-soft btn-sm" onclick="toast('شاشة الاشتراك تجهّز قريباً','ok')">عرض الباقة</button></div>
+    <div class="card">
+      <div class="setting" onclick="toast('تعديل الاسم','ok')"><span class="s-l"><span class="em">✏️</span> تعديل الاسم</span><span class="chev">‹</span></div>
+      <div class="setting" onclick="toast('الصورة الشخصية','ok')"><span class="s-l"><span class="em">🖼️</span> الصورة الشخصية</span><span class="chev">‹</span></div>
+      <div class="setting" onclick="location.href='legal.html'"><span class="s-l"><span class="em">📜</span> الخصوصية والشروط</span><span class="chev">‹</span></div>
+      <div class="setting" onclick="logout()"><span class="s-l"><span class="em">🚪</span> تسجيل الخروج</span><span class="chev">‹</span></div>
+    </div>
+  </div>
+</div>
+
+<nav class="tabbar">
+  <button id="nav-world" class="active" onclick="tab('world')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>عالم</button>
+  <button id="nav-nafs" onclick="tab('nafs')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3c4 4 6 7 6 10a6 6 0 0 1-12 0c0-3 2-6 6-10z"/></svg>نَفَس</button>
+  <button id="nav-messages" onclick="tab('messages')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 5h16v11H8l-4 3z"/></svg>رسائل</button>
+  <button id="nav-profile" onclick="tab('profile')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>حسابي</button>
+</nav>
+
+<script>
+const db=(()=>{try{return supabase.createClient('https://rswhfjancylsmplmolfg.supabase.co','sb_publishable_i9WV2kpwREDCKGxk5NnhGA_PAbl-KBo');}catch(e){return null;}})();
+function toast(m,t){const e=document.createElement('div');e.className='toast '+(t||'');e.textContent=m;document.getElementById('toasts').appendChild(e);setTimeout(()=>e.remove(),3800);}
+let me=null, allPeople=[], nafsMood='🤍', nafsPersona='نفسي', nafsPublic=true, nafsPosts=[], openChatId=null, chatSub=null;
+
+// حارس + تحميل بياناتي
+(async function(){
+  if(!db){toast('مشكلة بالاتصال','err');return;}
+  const {data:{session}}=await db.auth.getSession();
+  if(!session){location.href='login.html';return;}
+  me=session.user;
+  try{
+    const {data:p}=await db.from('profiles').select('full_name,coin_balance,account_status').eq('id',me.id).single();
+    if(p){
+      document.getElementById('coins').textContent='◉ '+(p.coin_balance??0)+' عملة';
+      document.getElementById('pName').textContent=p.full_name||'حسابي';
+      document.getElementById('pAva').textContent=(p.full_name||'·').trim().charAt(0);
+      document.getElementById('pStatus').textContent = p.account_status==='active'?'موثّق ✓':(p.account_status==='pending'?'قيد المراجعة':'الحساب موقوف');
+      document.getElementById('welcome').textContent='أهلاً '+(p.full_name||'فيك')+'، تصفّح بهدوء ولو حدا عجبك ابعثله طلب تعارف.';
+    }
+  }catch(e){}
+  loadPeople();
+})();
+
+function tab(name){
+  ['world','nafs','messages','profile'].forEach(n=>document.getElementById('t-'+n).style.display='none');
+  document.getElementById('t-'+name).style.display='block';
+  document.querySelectorAll('.tabbar button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('nav-'+name).classList.add('active');
+  document.getElementById('appTitle').textContent={world:'عالم',nafs:'نَفَس',messages:'رسائل',profile:'حسابي'}[name];
+  if(name==='nafs')buildNafs(); if(name==='messages')loadThreads();
+  window.scrollTo(0,0);
+}
+
+// ===== عالم (أعضاء حقيقيون) =====
+async function loadPeople(){
+  const el=document.getElementById('people');
+  try{
+    const {data,error}=await db.from('discovery_feed').select('*');
+    if(error)throw error;
+    allPeople=data||[];
+    renderPeople(allPeople);
+  }catch(e){ el.innerHTML='<p class="placeholder">تعذّر تحميل الأعضاء.</p>'; }
+}
+function renderPeople(list){
+  const el=document.getElementById('people');
+  if(!list.length){el.innerHTML='<p class="placeholder">لسه ما في أعضاء مفعّلين. بعد ما يوثّق الأدمن الحسابات بيظهروا هون.</p>';return;}
+  el.innerHTML=list.map(p=>`<div class="person"><div class="top">${p.is_online?'<span class="dot"></span>':''}${p.is_vip?'<span class="vip">VIP</span>':''}<div class="ava">${(p.alias||'؟').charAt(0)}</div></div><div class="pbody"><div class="pname"><span>${p.alias||'عضو موثّق'}</span><span style="color:var(--rose)">${p.age||''}</span></div><p class="pmeta">${p.country_of_residence||''}</p><button class="heart" onclick="connect('${p.id}')">معجب · أريد التعرّف</button></div></div>`).join('');
+}
+function filterPeople(q){q=q.trim();renderPeople(!q?allPeople:allPeople.filter(p=>(p.country_of_residence||'').includes(q)||String(p.age||'').includes(q)||(p.bio||'').includes(q)));}
+async function connect(id){
+  try{
+    const {error}=await db.rpc('unlock_card',{target:id});
+    if(error)throw error;
+    toast('تم إرسال طلب التعارف 🤍','ok');
+  }catch(e){
+    const m=e.message||'';
+    toast(/INSUFFICIENT/.test(m)?'رصيدك من العملات غير كافٍ':/CHAT_EXISTS/.test(m)?'في طلب/محادثة قائمة معه':/BLOCKED/.test(m)?'غير متاح':'تعذّر الإرسال','err');
+  }
+}
+
+// ===== نفس (محلي حالياً) =====
+nafsPosts=[{m:'😢',to:'شخص رحل',t:'كل عام وأنت في قلبي، رغم البعد.',time:'قبل ساعة'},{m:'❤️',to:'المستقبل',t:'أتمنى أن أجد من يفهم صمتي قبل كلامي.',time:'قبل ٣ ساعات'}];
+document.getElementById('moods').addEventListener('click',e=>{const b=e.target.closest('.mood');if(!b)return;document.querySelectorAll('.mood').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');nafsMood=b.dataset.m;});
+document.getElementById('personas').addEventListener('click',e=>{const b=e.target.closest('.persona');if(!b)return;document.querySelectorAll('.persona').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');nafsPersona=b.dataset.p;});
+function setShare(p){nafsPublic=p;document.getElementById('sh-pub').classList.toggle('sel',p);document.getElementById('sh-prv').classList.toggle('sel',!p);}
+function buildNafs(){document.getElementById('nafsFeed').innerHTML=nafsPosts.map(p=>`<div class="secret"><div class="sto">إلى ${p.to}</div><div class="shead"><span class="smood">${p.m}</span><span class="stime">${p.time} · مجهول</span></div><p>${p.t}</p><div class="react"><button>😢</button><button>❤️</button><button>🤍</button></div></div>`).join('');}
+function postNafs(){const t=document.getElementById('nafsText').value.trim();if(!t)return toast('اكتب شيئاً','err');if(/(\+?\d[\d \-]{6,}\d)|(snap|insta|whats|واتس|سناب|رقمي)/i.test(t))return toast('يُمنع تبادل وسائل التواصل','err');if(nafsPublic)nafsPosts.unshift({m:nafsMood,to:nafsPersona,t,time:'الآن'});document.getElementById('nafsText').value='';buildNafs();toast(nafsPublic?'نُشر بهمسٍ مجهول 🌙':'حُفظ لك فقط 🤍','ok');}
+
+// ===== رسائل (حقيقية) =====
+async function loadThreads(){
+  const wrap=document.getElementById('threads');
+  wrap.querySelectorAll('.thread').forEach(x=>x.remove());
+  const empty=document.getElementById('threadsEmpty');
+  try{
+    const {data,error}=await db.from('chats').select('id,user_one,user_two,status').or(`user_one.eq.${me.id},user_two.eq.${me.id}`);
+    if(error)throw error;
+    if(!data||!data.length){empty.textContent='ما في محادثات بعد. ابعث طلب تعارف من "عالم".';return;}
+    empty.style.display='none';
+    data.forEach(c=>{
+      const d=document.createElement('div');d.className='thread';d.onclick=()=>openChat(c.id);
+      d.innerHTML=`<div class="ava">م</div><div class="tinfo"><div class="tname">عضو موثّق</div><div class="tlast">${c.status==='approved'?'محادثة مفتوحة':'بانتظار القبول'}</div></div>`;
+      wrap.appendChild(d);
+    });
+  }catch(e){empty.textContent='تعذّر تحميل المحادثات.';}
+}
+async function openChat(id){
+  openChatId=id;
+  document.getElementById('threads').style.display='none';
+  document.getElementById('chatView').style.display='block';
+  const box=document.getElementById('msgs');box.innerHTML='';
+  try{
+    const {data}=await db.from('messages').select('sender_id,message_text,sent_at').eq('chat_id',id).order('sent_at');
+    (data||[]).forEach(addMsg);
+  }catch(e){}
+  if(chatSub)db.removeChannel(chatSub);
+  chatSub=db.channel('c-'+id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:`chat_id=eq.${id}`},p=>addMsg(p.new)).subscribe();
+}
+function addMsg(m){const box=document.getElementById('msgs');const d=document.createElement('div');const mine=m.sender_id===me.id;d.style.cssText='max-width:75%;padding:.5rem .9rem;border-radius:1.1rem;font-size:.88rem;'+(mine?'align-self:flex-end;background:var(--rose);color:#fff':'align-self:flex-start;background:var(--sand);color:var(--ink)');d.textContent=m.message_text;box.appendChild(d);box.scrollTop=box.scrollHeight;}
+function closeChat(){document.getElementById('chatView').style.display='none';document.getElementById('threads').style.display='block';if(chatSub){db.removeChannel(chatSub);chatSub=null;}}
+async function sendMsg(){
+  const i=document.getElementById('msgInput'),t=i.value.trim();if(!t||!openChatId)return;
+  if(/(\+?\d[\d \-]{6,}\d)|(snap|insta|whats|واتس|سناب|رقمي)/i.test(t))return toast('يُمنع تبادل وسائل التواصل','err');
+  i.value='';
+  const {error}=await db.from('messages').insert({chat_id:openChatId,sender_id:me.id,message_text:t});
+  if(error)toast(/approved|expired/i.test(error.message)?'المحادثة لازم تتقبل أولاً':'تعذّر الإرسال','err');
+}
+
+function copyInvite(){navigator.clipboard?.writeText(location.origin).then(()=>toast('تم نسخ رابط الدعوة 🎁','ok')).catch(()=>toast(location.origin,'ok'));}
+async function logout(){if(db)await db.auth.signOut();location.href='index.html';}
+</script>
+</body>
+</html>
