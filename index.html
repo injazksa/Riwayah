@@ -4,23 +4,15 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>دفء · Match</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&family=Cairo:wght@300;400;500;600&display=swap" rel="stylesheet" />
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{
-  --bg:#FAF6F0;--surface:#FFFFFF;--sand:#F4EDE3;--line:#EADFD0;
-  --ink:#2E2A26;--body:#6B6258;--muted:#A1968A;
-  --rose:#C67B68;--rose-deep:#B5654F;--rose-soft:#F1DACF;
-  --plum:#7A3F58;--gold:#C8A465;--green:#5E9C6E;
-  --ease:cubic-bezier(.22,1,.36,1);--shadow:0 6px 22px rgba(80,55,40,.08);--shadow-lg:0 14px 44px rgba(80,55,40,.14);
-}
+:root{--bg:#FAF6F0;--surface:#FFFFFF;--sand:#F4EDE3;--line:#EADFD0;--ink:#2E2A26;--body:#6B6258;--muted:#A1968A;--rose:#C67B68;--rose-deep:#B5654F;--rose-soft:#F1DACF;--plum:#7A3F58;--gold:#C8A465;--green:#5E9C6E;--ease:cubic-bezier(.22,1,.36,1);--shadow:0 6px 22px rgba(80,55,40,.08);--shadow-lg:0 14px 44px rgba(80,55,40,.14)}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:var(--bg)}
 body{font-family:'Cairo',system-ui,sans-serif;color:var(--body);line-height:1.65;-webkit-font-smoothing:antialiased}
-h1,h2,h3{font-family:'Alexandria',system-ui,sans-serif;color:var(--ink);font-weight:500;line-height:1.25;letter-spacing:-.01em}
-a{color:inherit;text-decoration:none}button{font-family:inherit}
+h1,h2,h3{font-family:'Alexandria',system-ui,sans-serif;color:var(--ink);font-weight:500;line-height:1.25}
+a{color:inherit;text-decoration:none;cursor:pointer}button{font-family:inherit}
 .container{max-width:70rem;margin:0 auto;padding:0 1.15rem}
 .center{text-align:center}
 .eyebrow{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--rose);font-weight:600}
@@ -28,14 +20,14 @@ a{color:inherit;text-decoration:none}button{font-family:inherit}
 .brand{font-family:'Alexandria';font-weight:600;color:var(--ink);font-size:1.15rem}.brand b{color:var(--rose)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;border:none;cursor:pointer;font-size:.9rem;border-radius:999px;padding:.8rem 1.5rem;transition:all .25s var(--ease)}
 .btn-primary{background:var(--rose);color:#fff;font-weight:500;box-shadow:0 6px 18px rgba(198,123,104,.3)}
-.btn-primary:hover{background:var(--rose-deep);transform:translateY(-1px)}
-.btn-soft{background:var(--sand);color:var(--ink)}.btn-soft:hover{background:var(--rose-soft)}
+.btn-primary:hover{background:var(--rose-deep)}
 .btn-ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}.btn-ghost:hover{border-color:var(--rose);color:var(--rose)}
+.btn-soft{background:var(--sand);color:var(--ink)}
 .btn-sm{padding:.5rem 1.1rem;font-size:.8rem}.btn-block{width:100%;border-radius:1rem;padding:.85rem}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:1.5rem;box-shadow:var(--shadow)}
-.view{display:none}.view.active{display:block;animation:fade .45s var(--ease)}
+.show-anim{animation:fade .4s var(--ease)}
 @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.site-header{position:sticky;top:0;z-index:50;background:rgba(250,246,240,.82);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.site-header{position:sticky;top:0;z-index:50;background:rgba(250,246,240,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .nav{height:3.8rem;display:flex;align-items:center;justify-content:space-between}
 .nav-actions{display:flex;gap:.6rem;align-items:center}
 .hero{padding:4.5rem 0 3.5rem;text-align:center;position:relative}
@@ -50,73 +42,52 @@ a{color:inherit;text-decoration:none}button{font-family:inherit}
 .pillar{padding:1.4rem}.pillar .ic{font-size:1.5rem;margin-bottom:.6rem}.pillar h3{font-size:1.05rem;margin-bottom:.35rem}.pillar p{font-size:.85rem}
 .site-footer{border-top:1px solid var(--line);margin-top:2rem}
 .foot{padding:1.8rem 0;display:flex;flex-direction:column;gap:.6rem;align-items:center;justify-content:space-between;font-size:.82rem}
-@media(min-width:640px){.foot{flex-direction:row}}
-.foot a{cursor:pointer}.foot a:hover{color:var(--rose)}
+@media(min-width:640px){.foot{flex-direction:row}}.foot a:hover{color:var(--rose)}
 .screen{min-height:100vh;display:grid;place-items:center;padding:2.5rem 1.15rem}
-.auth-card{width:100%;max-width:27rem;padding:2rem}
-.tabs{display:flex;background:var(--sand);border-radius:999px;padding:.25rem;margin:1.4rem 0;gap:.25rem}
-.tab{flex:1;border:none;background:none;cursor:pointer;color:var(--muted);border-radius:999px;padding:.55rem;font-size:.875rem}
-.tab.active{background:#fff;color:var(--rose);font-weight:600;box-shadow:var(--shadow)}
+.auth-card{width:100%;max-width:26rem;padding:2rem}
 .field{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:1rem;padding:.8rem 1rem;color:var(--ink);font-size:.9rem;font-family:inherit;margin-bottom:.7rem}
 .field:focus{outline:none;border-color:var(--rose);background:#fff}
 textarea.field{resize:vertical}
-.agree{display:flex;align-items:flex-start;gap:.5rem;font-size:.78rem;line-height:1.5;margin-bottom:.7rem}.agree input{margin-top:.25rem;accent-color:var(--rose)}
-.link-btn{width:100%;background:none;border:none;cursor:pointer;padding:.35rem;font-size:.8rem;color:var(--muted)}.link-rose{color:var(--rose)}
-
-/* onboarding */
-.progress{height:5px;background:var(--sand);border-radius:999px;margin-bottom:1.4rem;overflow:hidden}
-.progress span{display:block;height:100%;background:var(--rose);transition:width .4s var(--ease)}
-.ob-step.hidden{display:none}
+.agree{display:flex;align-items:flex-start;gap:.5rem;font-size:.78rem;line-height:1.5;margin-bottom:.9rem}.agree input{margin-top:.25rem;accent-color:var(--rose)}
+.link-btn{width:100%;background:none;border:none;cursor:pointer;padding:.45rem;font-size:.82rem;color:var(--muted)}.link-rose{color:var(--rose)}
+.progress{height:5px;background:var(--sand);border-radius:999px;margin-bottom:1.4rem;overflow:hidden}.progress span{display:block;height:100%;background:var(--rose);transition:width .4s var(--ease)}
 .opt-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-bottom:.7rem}
 .opt{border:1px solid var(--line);background:#fff;border-radius:1rem;padding:.7rem;cursor:pointer;text-align:center;font-size:.85rem;color:var(--ink)}
 .opt.sel{border-color:var(--rose);background:var(--rose-soft);color:var(--rose-deep)}
-.upload{border:1.5px dashed var(--line);border-radius:1.2rem;padding:1.3rem;text-align:center;cursor:pointer;margin-bottom:.7rem;background:#fff}
-.upload.done{border-color:var(--green);color:var(--green)}
-.upload .big{font-size:1.6rem;display:block;margin-bottom:.3rem}
-
-/* app shell + tabbar */
+.upload{display:block;border:1.5px dashed var(--line);border-radius:1.2rem;padding:1.3rem;text-align:center;cursor:pointer;margin-bottom:.7rem;background:#fff}
+.upload.done{border-color:var(--green);color:var(--green)}.upload .big{font-size:1.6rem;display:block;margin-bottom:.3rem}
 .app-content{padding-bottom:5.2rem;min-height:100vh}
 .app-top{position:sticky;top:0;z-index:30;background:rgba(250,246,240,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .app-top-in{height:3.4rem;display:flex;align-items:center;justify-content:space-between}
 .tabbar{position:fixed;bottom:0;left:0;right:0;z-index:40;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:.35rem .25rem}
 .tabbar button{flex:1;background:none;border:none;cursor:pointer;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:.15rem;padding:.4rem;font-size:.66rem}
-.tabbar button.active{color:var(--rose)}
-.tabbar svg{width:22px;height:22px;stroke-width:1.7}
-.tab-view{display:none}.tab-view.active{display:block;animation:fade .35s var(--ease)}
+.tabbar button.active{color:var(--rose)}.tabbar svg{width:22px;height:22px;stroke-width:1.7}
 .cafe-hero{background:linear-gradient(135deg,var(--plum),#5A2E42);color:#F7ECF0;border-radius:1.6rem;padding:1.3rem 1.4rem;margin-bottom:1.1rem}
 .cafe-hero h2{color:#fff;font-size:1.3rem;margin-bottom:.2rem}.cafe-hero p{font-size:.83rem;opacity:.92}
 .chips{display:flex;gap:.5rem;overflow-x:auto;padding:.2rem 0 1rem;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
-.chip{white-space:nowrap;border:1px solid var(--line);background:#fff;color:var(--body);border-radius:999px;padding:.4rem 1rem;font-size:.8rem;cursor:pointer}
-.chip.active{background:var(--rose);color:#fff;border-color:var(--rose)}
+.chip{white-space:nowrap;border:1px solid var(--line);background:#fff;color:var(--body);border-radius:999px;padding:.4rem 1rem;font-size:.8rem;cursor:pointer}.chip.active{background:var(--rose);color:#fff;border-color:var(--rose)}
 .search{width:100%;background:#fff;border:1px solid var(--line);border-radius:999px;padding:.7rem 1.1rem;font-size:.875rem;color:var(--ink);font-family:inherit;margin-bottom:.9rem}.search:focus{outline:none;border-color:var(--rose)}
 .people{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
 @media(min-width:640px){.people{grid-template-columns:repeat(3,1fr)}}@media(min-width:960px){.people{grid-template-columns:repeat(4,1fr)}}
-.person{background:#fff;border:1px solid var(--line);border-radius:1.4rem;overflow:hidden;box-shadow:var(--shadow);transition:transform .25s var(--ease)}
-.person:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg)}
+.person{background:#fff;border:1px solid var(--line);border-radius:1.4rem;overflow:hidden;box-shadow:var(--shadow)}
 .person .top{height:96px;background:linear-gradient(135deg,var(--rose-soft),#F7E9E1);position:relative;display:grid;place-items:center}
 .person .ava{width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,var(--rose),var(--plum));display:grid;place-items:center;color:#fff;font-family:'Alexandria';font-size:1.15rem;border:3px solid #fff}
 .person .dot{position:absolute;top:9px;right:9px;width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px #fff}
 .person .vip{position:absolute;top:8px;left:8px;background:var(--gold);color:#fff;font-size:.58rem;padding:.12rem .5rem;border-radius:999px;font-weight:600}
-.person .pbody{padding:.7rem .8rem}.person .pname{font-size:.85rem;color:var(--ink);display:flex;justify-content:space-between;align-items:center}
+.person .pbody{padding:.7rem .8rem}.person .pname{font-size:.85rem;color:var(--ink);display:flex;justify-content:space-between}
 .person .pmeta{font-size:.74rem;color:var(--muted);margin:.15rem 0 .55rem}
 .heart{width:100%;border:1px solid var(--line);background:#fff;color:var(--rose);border-radius:999px;padding:.4rem;font-size:.78rem;cursor:pointer}.heart:hover{background:var(--rose-soft)}
-/* nafs */
 .nafs-banner{background:linear-gradient(135deg,var(--plum),#5A2E42);color:#F7ECF0;border-radius:1.5rem;padding:1.15rem 1.3rem;margin-bottom:1rem}
 .nafs-banner h3{color:#fff;font-size:1.15rem;margin-bottom:.25rem}.nafs-banner p{font-size:.8rem;opacity:.9}
 .persona-row{display:flex;gap:.5rem;overflow-x:auto;padding-bottom:.6rem;scrollbar-width:none}.persona-row::-webkit-scrollbar{display:none}
-.persona{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:999px;padding:.4rem .9rem;font-size:.8rem;cursor:pointer;color:var(--body)}
-.persona.sel{background:var(--plum);color:#fff;border-color:var(--plum)}
+.persona{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:999px;padding:.4rem .9rem;font-size:.8rem;cursor:pointer;color:var(--body)}.persona.sel{background:var(--plum);color:#fff;border-color:var(--plum)}
 .composer{background:#fff;border:1px solid var(--line);border-radius:1.4rem;padding:1rem;box-shadow:var(--shadow);margin-bottom:1.1rem}
-.moods{display:flex;gap:.4rem;margin:.6rem 0}
-.mood{font-size:1.35rem;cursor:pointer;opacity:.45;transition:.2s;background:none;border:none;padding:.1rem}.mood.sel{opacity:1;transform:scale(1.2)}
-.share-toggle{display:flex;gap:.5rem;margin-bottom:.6rem}
-.share-toggle .opt{flex:1;padding:.5rem;font-size:.8rem}
+.moods{display:flex;gap:.4rem;margin:.6rem 0}.mood{font-size:1.35rem;cursor:pointer;opacity:.45;transition:.2s;background:none;border:none}.mood.sel{opacity:1;transform:scale(1.2)}
+.share-toggle{display:flex;gap:.5rem;margin-bottom:.6rem}.share-toggle .opt{flex:1;padding:.5rem;font-size:.8rem}
 .secret{background:#fff;border:1px solid var(--line);border-radius:1.4rem;padding:1rem 1.15rem;box-shadow:var(--shadow);margin-bottom:.8rem}
-.secret .shead{display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem}
+.secret .sto{font-size:.72rem;color:var(--plum);margin-bottom:.3rem}.secret .shead{display:flex;justify-content:space-between;margin-bottom:.5rem}
 .secret .smood{font-size:1.3rem}.secret .stime{font-size:.7rem;color:var(--muted)}.secret p{color:var(--ink);font-size:.9rem}
-.secret .sto{font-size:.72rem;color:var(--plum);margin-bottom:.3rem}
-.react{display:flex;gap:.5rem;margin-top:.7rem}.react button{background:var(--sand);border:none;border-radius:999px;padding:.25rem .7rem;cursor:pointer;font-size:.82rem;color:var(--body)}.react button:hover{background:var(--rose-soft)}
-/* messages */
+.react{display:flex;gap:.5rem;margin-top:.7rem}.react button{background:var(--sand);border:none;border-radius:999px;padding:.25rem .7rem;cursor:pointer;font-size:.82rem;color:var(--body)}
 .thread{display:flex;align-items:center;gap:.8rem;padding:.8rem;border-radius:1.2rem;cursor:pointer}.thread:hover{background:#fff}
 .thread .ava{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--rose),var(--plum));display:grid;place-items:center;color:#fff;font-family:'Alexandria';flex-shrink:0}
 .thread .tinfo{flex:1;min-width:0}.thread .tname{color:var(--ink);font-size:.9rem}.thread .tlast{color:var(--muted);font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -124,57 +95,37 @@ textarea.field{resize:vertical}
 .watermark{position:absolute;inset:0;pointer-events:none;opacity:.04;z-index:5;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;overflow:hidden}
 .watermark span{font-family:monospace;font-size:.7rem;color:var(--ink);transform:rotate(-28deg);margin:18px 26px}
 .chat-inner{position:relative;z-index:10;height:100%;display:flex;flex-direction:column}
-.chat-head{padding:.7rem 1.1rem;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-size:.82rem;color:var(--ink)}
+.chat-head{padding:.7rem 1.1rem;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;font-size:.82rem;color:var(--ink)}
 .msgs{flex:1;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:.6rem}
 .msg{max-width:75%;padding:.5rem .9rem;border-radius:1.1rem;font-size:.88rem}
-.msg.them{align-self:flex-start;background:var(--sand);color:var(--ink);border-top-right-radius:.25rem}
-.msg.me{align-self:flex-end;background:var(--rose);color:#fff;border-top-left-radius:.25rem}
-.chat-foot{padding:.5rem .7rem;border-top:1px solid var(--line)}
-.chat-note{font-size:.7rem;color:var(--rose-deep);text-align:center;margin-bottom:.45rem}
-.chat-input-row{display:flex;gap:.5rem}
-.chat-input{flex:1;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:.55rem 1rem;font-size:.88rem;color:var(--ink);font-family:inherit}.chat-input:focus{outline:none;border-color:var(--rose)}
-/* profile + level */
+.msg.them{align-self:flex-start;background:var(--sand);color:var(--ink)}.msg.me{align-self:flex-end;background:var(--rose);color:#fff}
+.chat-foot{padding:.5rem .7rem;border-top:1px solid var(--line)}.chat-note{font-size:.7rem;color:var(--rose-deep);text-align:center;margin-bottom:.45rem}
+.chat-input-row{display:flex;gap:.5rem}.chat-input{flex:1;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:.55rem 1rem;font-size:.88rem;color:var(--ink);font-family:inherit}
 .profile-head{text-align:center;padding:1.5rem 0 1rem}
 .profile-ava{width:92px;height:92px;border-radius:50%;margin:0 auto .7rem;background:linear-gradient(135deg,var(--rose),var(--plum));display:grid;place-items:center;color:#fff;font-family:'Alexandria';font-size:2rem;border:4px solid #fff;box-shadow:var(--shadow)}
 .level-card{background:#fff;border:1px solid var(--line);border-radius:1.4rem;padding:1.1rem;box-shadow:var(--shadow);margin-bottom:1rem}
-.level-bar{height:8px;background:var(--sand);border-radius:999px;overflow:hidden;margin:.5rem 0}
-.level-bar span{display:block;height:100%;background:linear-gradient(90deg,var(--rose),var(--gold));width:62%}
+.level-bar{height:8px;background:var(--sand);border-radius:999px;overflow:hidden;margin:.5rem 0}.level-bar span{display:block;height:100%;background:linear-gradient(90deg,var(--rose),var(--gold));width:62%}
 .setting{display:flex;align-items:center;justify-content:space-between;padding:.95rem 1.1rem;border-bottom:1px solid var(--line);cursor:pointer}.setting:last-child{border-bottom:none}
 .setting .s-l{display:flex;align-items:center;gap:.7rem;color:var(--ink);font-size:.9rem}.setting .s-l .em{font-size:1.1rem}.setting .chev{color:var(--muted)}
 .vip-cta{background:linear-gradient(135deg,var(--gold),#D9B879);color:#fff;border-radius:1.4rem;padding:1.2rem;text-align:center;margin-bottom:1rem}.vip-cta h3{color:#fff;margin-bottom:.3rem}
-/* legal */
-.legal{max-width:42rem;margin:0 auto;padding:2rem 1.15rem 4rem}
-.legal h2{font-size:1.5rem;margin:1.5rem 0 .6rem}.legal p{font-size:.9rem;margin-bottom:.7rem}
-/* admin */
-.admin-wrap{display:flex;min-height:100vh}
-.admin-aside{width:14rem;flex-shrink:0;border-left:1px solid var(--line);padding:1.2rem;background:#fff}@media(max-width:768px){.admin-aside{display:none}}
-.admin-brand{color:var(--rose);font-weight:600;font-family:'Alexandria';margin-bottom:1.4rem}
-.anav{display:block;width:100%;text-align:right;padding:.6rem .8rem;border-radius:.7rem;border:none;background:none;cursor:pointer;color:var(--body);font-size:.875rem;margin-bottom:.25rem}.anav:hover{background:var(--sand)}.anav.active{background:var(--rose-soft);color:var(--rose-deep);font-weight:500}
-.admin-main{flex:1;padding:1.4rem}
-.admin-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.4rem;gap:1rem}
-.audit-badge{font-size:.7rem;color:var(--rose-deep);background:var(--rose-soft);border-radius:999px;padding:.3rem .8rem;white-space:nowrap}
-.kpi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.9rem;margin-bottom:1.4rem}@media(min-width:1024px){.kpi-grid{grid-template-columns:repeat(4,1fr)}}
-.kpi-label{font-size:.75rem;color:var(--muted);margin-bottom:.4rem}.kpi{font-family:'Alexandria';color:var(--rose);font-size:1.8rem;font-weight:600}
-.panel.hidden{display:none}.placeholder{font-size:.85rem;color:var(--muted)}
-.hidden{display:none}
-.toasts{position:fixed;top:1rem;left:50%;transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;gap:.5rem;width:min(92%,25rem)}
-.toast{background:#fff;border:1px solid var(--line);border-right:4px solid var(--rose);border-radius:1rem;padding:.85rem 1rem;box-shadow:var(--shadow-lg);font-size:.85rem;color:var(--ink);animation:slidein .35s var(--ease)}
+.legal{max-width:42rem;margin:0 auto;padding:2rem 1.15rem 4rem}.legal h2{font-size:1.4rem;margin:1.4rem 0 .6rem}.legal p{font-size:.9rem;margin-bottom:.7rem}
+.overlay{position:fixed;inset:0;z-index:300;background:rgba(46,42,38,.6);display:grid;place-items:center;padding:1.15rem}
+.toasts{position:fixed;top:1rem;left:50%;transform:translateX(-50%);z-index:400;display:flex;flex-direction:column;gap:.5rem;width:min(92%,25rem)}
+.toast{background:#fff;border:1px solid var(--line);border-right:4px solid var(--rose);border-radius:1rem;padding:.85rem 1rem;box-shadow:var(--shadow-lg);font-size:.85rem;color:var(--ink);animation:fade .35s var(--ease)}
 .toast.ok{border-right-color:var(--green)}.toast.err{border-right-color:#C0573F}
-@keyframes slidein{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.view.active,.tab-view.active,.toast{animation:none}.btn-primary:hover,.person:hover{transform:none}}
 </style>
 </head>
 <body>
 <div class="toasts" id="toasts"></div>
 
 <!-- الهبوط -->
-<section id="landing" class="view active">
+<section id="landing" class="view" style="display:block">
   <div class="bloom"></div>
   <header class="site-header"><div class="container nav">
     <span class="brand">دفء<b>·</b>Match</span>
     <div class="nav-actions">
-      <button class="btn btn-ghost btn-sm" onclick="show('auth')">دخول</button>
-      <button class="btn btn-primary btn-sm" onclick="show('auth');authTab('reg')">ابدأ الآن</button>
+      <button class="btn btn-ghost btn-sm" onclick="show('login')">دخول</button>
+      <button class="btn btn-primary btn-sm" onclick="show('register')">ابدأ الآن</button>
     </div>
   </div></header>
   <div class="container hero">
@@ -182,8 +133,8 @@ textarea.field{resize:vertical}
     <h1>مساحة <span class="accent">آمنة ودافئة</span><br>لبداية ارتباط حقيقي</h1>
     <p class="lead">أعضاء موثّقون، خصوصية واضحة، وتجربة راقية تخليك مرتاح وأنت تبحث عن نصفك.</p>
     <div class="hero-actions">
-      <button class="btn btn-primary" onclick="show('auth');authTab('reg')">أنشئ حسابك</button>
-      <button class="btn btn-ghost" onclick="show('auth')">عندي حساب</button>
+      <button class="btn btn-primary" onclick="show('register')">أنشئ حسابك</button>
+      <button class="btn btn-ghost" onclick="show('login')">عندي حساب</button>
     </div>
   </div>
   <div class="rule"></div>
@@ -195,212 +146,166 @@ textarea.field{resize:vertical}
   </div>
   <footer class="site-footer"><div class="container foot">
     <span class="brand">دفء<b>·</b>Match</span>
-    <div style="display:flex;gap:1.1rem"><a onclick="show('legal')">الخصوصية والشروط</a><a onclick="show('legal')">الدعم</a></div>
+    <div style="display:flex;gap:1.1rem"><a onclick="show('legal')">الخصوصية والشروط</a></div>
     <span class="muted">© 2026</span>
   </div></footer>
 </section>
 
-<!-- دخول/تسجيل -->
-<section id="auth" class="view screen">
+<!-- تسجيل الدخول -->
+<section id="login" class="view screen" style="display:none">
   <div class="card auth-card">
-    <div class="center"><span class="brand">دفء<b>·</b>Match</span></div>
-    <div class="tabs">
-      <button id="tabLogin" class="tab active" onclick="authTab('login')">دخول</button>
-      <button id="tabReg" class="tab" onclick="authTab('reg')">حساب جديد</button>
-    </div>
-    <input id="authEmail" type="email" class="field" placeholder="البريد الإلكتروني" />
-    <input id="authPass" type="password" class="field" placeholder="كلمة المرور" />
-    <div id="regFields" class="hidden">
-      <label class="agree"><input id="regAgree" type="checkbox" />
-        أوافق على <a class="link-rose" onclick="show('legal')" style="cursor:pointer">الشروط وسياسة الخصوصية</a>.</label>
-    </div>
-    <button id="authBtn" class="btn btn-primary btn-block" onclick="submitAuth()">متابعة</button>
-    <button id="forgotLink" class="link-btn link-rose" onclick="forgotPassword()">نسيت كلمة المرور؟</button>
+    <div class="center" style="margin-bottom:1.3rem"><span class="brand">دفء<b>·</b>Match</span></div>
+    <h2 class="center" style="font-size:1.4rem;margin-bottom:1.2rem">تسجيل الدخول</h2>
+    <input id="loginEmail" type="email" class="field" placeholder="البريد الإلكتروني" />
+    <input id="loginPass" type="password" class="field" placeholder="كلمة المرور" />
+    <button class="btn btn-primary btn-block" onclick="doLogin()">دخول</button>
+    <button class="link-btn link-rose" onclick="forgotPassword()">نسيت كلمة المرور؟</button>
+    <button class="link-btn" onclick="show('register')">ما عندك حساب؟ <span class="link-rose">أنشئ واحد</span></button>
     <button class="link-btn" onclick="show('landing')">رجوع</button>
   </div>
 </section>
 
-<!-- التهيئة بعد التسجيل (أسئلة + تحقق) -->
-<section id="onboarding" class="view screen">
+<!-- إنشاء حساب (نظيفة ومخصّصة) -->
+<section id="register" class="view screen" style="display:none">
+  <div class="card auth-card">
+    <div class="center" style="margin-bottom:1.3rem"><span class="brand">دفء<b>·</b>Match</span></div>
+    <h2 class="center" style="font-size:1.4rem;margin-bottom:.3rem">إنشاء حساب جديد</h2>
+    <p class="center muted" style="font-size:.83rem;margin-bottom:1.2rem">خطوة وحدة وبتبلّش رحلتك</p>
+    <input id="regEmail" type="email" class="field" placeholder="البريد الإلكتروني" />
+    <input id="regPass" type="password" class="field" placeholder="كلمة المرور" />
+    <label class="agree"><input id="regAgree" type="checkbox" />
+      أوافق على <a class="link-rose" onclick="show('legal')">الشروط وسياسة الخصوصية</a>.</label>
+    <button class="btn btn-primary btn-block" onclick="doRegister()">إنشاء الحساب</button>
+    <button class="link-btn" onclick="show('login')">عندك حساب؟ <span class="link-rose">سجّل دخول</span></button>
+    <button class="link-btn" onclick="show('landing')">رجوع</button>
+  </div>
+</section>
+
+<!-- التهيئة بعد التسجيل -->
+<section id="onboarding" class="view screen" style="display:none">
   <div class="card auth-card">
     <div class="progress"><span id="obBar" style="width:25%"></span></div>
-
-    <div id="ob1" class="ob-step">
+    <div id="ob1" class="ob-step" style="display:block">
       <h2 class="center" style="margin-bottom:.4rem">أهلاً فيك 🌿</h2>
-      <p class="center muted" style="font-size:.85rem;margin-bottom:1.2rem">كم سؤال بسيط نتعرّف فيهم عليك ونجهّز حسابك.</p>
+      <p class="center muted" style="font-size:.85rem;margin-bottom:1.2rem">كم سؤال بسيط نتعرّف فيهم عليك.</p>
       <button class="btn btn-primary btn-block" onclick="obGo(2)">يلّا نبدأ</button>
     </div>
-
-    <div id="ob2" class="ob-step hidden">
+    <div id="ob2" class="ob-step" style="display:none">
       <p class="eyebrow center" style="margin-bottom:.8rem">معلومات أساسية</p>
-      <div class="opt-grid">
-        <div class="opt" data-g="male" onclick="pick(this,'g')">ذكر</div>
-        <div class="opt" data-g="female" onclick="pick(this,'g')">أنثى</div>
-      </div>
+      <div class="opt-grid"><div class="opt" data-g="male" onclick="pick(this)">ذكر</div><div class="opt" data-g="female" onclick="pick(this)">أنثى</div></div>
       <input id="obAge" type="number" class="field" placeholder="العمر" />
       <input id="obNat" class="field" placeholder="الجنسية" />
       <input id="obRes" class="field" placeholder="بلد الإقامة" />
       <button class="btn btn-primary btn-block" onclick="obBasics()">متابعة</button>
     </div>
-
-    <div id="ob3" class="ob-step hidden">
+    <div id="ob3" class="ob-step" style="display:none">
       <p class="eyebrow center" style="margin-bottom:.8rem">عنك وعن هدفك</p>
-      <textarea id="obPurpose" class="field" rows="2" placeholder="بيان الجدّية: شو هدفك من التعارف؟"></textarea>
+      <textarea id="obPurpose" class="field" rows="2" placeholder="بيان الجدّية: شو هدفك؟"></textarea>
       <textarea id="obBio" class="field" rows="3" placeholder="نبذة عنك واهتماماتك..."></textarea>
       <button class="btn btn-primary btn-block" onclick="obAbout()">متابعة</button>
     </div>
-
-    <div id="ob4" class="ob-step hidden">
+    <div id="ob4" class="ob-step" style="display:none">
       <p class="eyebrow center" style="margin-bottom:.5rem">التحقق من الهوية</p>
-      <p class="center muted" style="font-size:.8rem;margin-bottom:1rem">للتأكد إنك شخص حقيقي. مستنداتك سرّية ومحميّة.</p>
-      <label class="upload" id="upId"><span class="big">🪪</span>صورة الهوية / الجواز
-        <input type="file" accept="image/*" style="display:none" onchange="pickFile(this,'id')"></label>
-      <label class="upload" id="upSelfie"><span class="big">🤳</span>صورة سيلفي حيّة
-        <input type="file" accept="image/*" capture="user" style="display:none" onchange="pickFile(this,'selfie')"></label>
+      <p class="center muted" style="font-size:.8rem;margin-bottom:1rem">مستنداتك سرّية ومحميّة.</p>
+      <label class="upload" id="upId"><span class="big">🪪</span>صورة الهوية / الجواز<input type="file" accept="image/*" style="display:none" onchange="pickFile(this,'id')"></label>
+      <label class="upload" id="upSelfie"><span class="big">🤳</span>صورة سيلفي حيّة<input type="file" accept="image/*" capture="user" style="display:none" onchange="pickFile(this,'selfie')"></label>
       <button class="btn btn-primary btn-block" onclick="obKyc()">إرسال للتحقق</button>
     </div>
-
-    <div id="ob5" class="ob-step hidden center">
+    <div id="ob5" class="ob-step center" style="display:none">
       <div style="font-size:2.6rem;margin-bottom:.5rem">🎉</div>
       <h2 style="margin-bottom:.5rem">مبروك! تم إنشاء حسابك</h2>
-      <p class="muted" style="font-size:.88rem;margin-bottom:1.3rem">استلمنا مستندات التحقق، وحسابك قيد المراجعة وسيُفعَّل التوثيق قريباً. بإمكانك الدخول والتصفّح الآن.</p>
+      <p class="muted" style="font-size:.88rem;margin-bottom:1.3rem">استلمنا مستندات التحقق، وحسابك قيد المراجعة وسيُفعَّل قريباً. بإمكانك التصفّح الآن.</p>
       <button class="btn btn-primary btn-block" onclick="obFinish()">ادخل المنصة</button>
     </div>
   </div>
 </section>
 
-<!-- إعادة تعيين (من رابط الإيميل فقط) -->
-<section id="reset" class="view screen">
-  <div class="card auth-card">
-    <h2 class="center" style="margin-bottom:.4rem">كلمة مرور جديدة</h2>
-    <input id="newPass" type="password" class="field" placeholder="كلمة المرور الجديدة" style="margin-top:1rem" />
-    <button class="btn btn-primary btn-block" onclick="setNewPassword()">حفظ</button>
-  </div>
-</section>
-
-<!-- صفحة الخصوصية والشروط (مفتوحة للكل) -->
-<section id="legal" class="view">
+<!-- الخصوصية والشروط -->
+<section id="legal" class="view" style="display:none">
   <header class="site-header"><div class="container nav">
     <span class="brand">الخصوصية والشروط</span>
-    <button class="btn btn-ghost btn-sm" onclick="history.length>1?back():show('landing')">رجوع</button>
+    <button class="btn btn-ghost btn-sm" onclick="show('landing')">رجوع</button>
   </div></header>
   <div class="legal">
-    <p class="muted" style="font-size:.85rem">هذه مسودّة عامة للاطّلاع — يجب أن يراجعها محامٍ مختص قبل الاعتماد الرسمي.</p>
+    <p class="muted" style="font-size:.85rem">مسودّة عامة للاطّلاع — يجب أن يراجعها محامٍ مختص قبل الاعتماد.</p>
     <h2>سياسة الخصوصية</h2>
-    <p>نجمع بيانات التسجيل ومستندات التحقق (هوية وصورة) لغرض التأكد من جدّية وهوية الأعضاء فقط، ونحفظها بإجراءات حماية متقدّمة.</p>
-    <p>قد تُخزَّن المنشورات والرسائل لأغراض السلامة والجودة، وقد تتم مراجعة المحتوى المُبلَّغ عنه بشريّاً لحماية المجتمع من الاحتيال والإساءة.</p>
-    <p>لا نبيع بياناتك لأطراف خارجية. يمكنك طلب حذف حسابك وبياناتك في أي وقت عبر الدعم.</p>
+    <p>نجمع بيانات التسجيل ومستندات التحقق للتأكد من جدّية وهوية الأعضاء فقط، ونحفظها بإجراءات حماية متقدّمة.</p>
+    <p>قد تُخزَّن المنشورات والرسائل لأغراض السلامة، وتُراجَع البلاغات بشريّاً لحماية المجتمع من الاحتيال والإساءة.</p>
+    <p>لا نبيع بياناتك. يمكنك طلب حذف حسابك في أي وقت عبر الدعم.</p>
     <h2>شروط الاستخدام</h2>
-    <p>المنصة مخصّصة للتعارف بهدف الزواج الجادّ. يُمنع المحتوى المسيء أو مشاركة وسائل التواصل الخارجية داخل المحادثات حفاظاً على سلامة الأعضاء.</p>
-    <p>بعض الميزات مجانية ضمن حدود، وبعدها تتطلّب اشتراكاً أو رصيد عملات. تُعرض التفاصيل بوضوح عند الوصول إليها.</p>
-    <p>نحتفظ بحق مراجعة الحسابات وتعليقها عند مخالفة الشروط.</p>
+    <p>المنصة للتعارف بهدف الزواج الجادّ. يُمنع المحتوى المسيء ومشاركة وسائل التواصل الخارجية داخل المحادثات.</p>
+    <p>بعض الميزات مجانية ضمن حدود، وبعدها تتطلّب اشتراكاً أو رصيد عملات تُعرض تفاصيله بوضوح.</p>
   </div>
 </section>
 
 <!-- التطبيق -->
-<section id="appShell" class="view">
+<section id="appShell" class="view" style="display:none">
   <div class="app-top"><div class="container app-top-in">
     <span class="brand" id="appTitle">عالم</span>
     <span class="muted" style="font-size:.85rem">المستوى ٣ · ٤٢٠ نقطة</span>
   </div></div>
   <div class="app-content container" style="padding-top:1.2rem">
-
-    <!-- عالم: كافية الروح -->
-    <div id="t-world" class="tab-view active">
-      <div class="cafe-hero"><h2>كافية الروح ☕</h2><p>هون الأعضاء بيشاركوا نبذة عنهم وقصصهم. تصفّح بهدوء، ولو حدا عجبك ابعثله طلب تعارف.</p></div>
+    <div id="t-world" class="tab-view" style="display:block">
+      <div class="cafe-hero"><h2>كافية الروح ☕</h2><p>تصفّح بهدوء، ولو حدا عجبك ابعثله طلب تعارف.</p></div>
       <input class="search" placeholder="ابحث بالعمر، المنطقة، التصنيف..." />
-      <div class="chips">
-        <button class="chip active">الكل</button><button class="chip">متصل الآن</button>
-        <button class="chip">أعضاء جدد</button><button class="chip">VIP</button>
-        <button class="chip">حسب المنطقة</button><button class="chip">حسب العمر</button>
-      </div>
+      <div class="chips"><button class="chip active">الكل</button><button class="chip">متصل الآن</button><button class="chip">جدد</button><button class="chip">VIP</button><button class="chip">المنطقة</button><button class="chip">العمر</button></div>
       <div class="people" id="people"></div>
     </div>
-
-    <!-- نفس -->
-    <div id="t-nafs" class="tab-view">
-      <div class="nafs-banner"><h3>نَفَس 🌙</h3><p>اكتب لِمن في خاطرك، وبُح بما يثقل قلبك. مجهول للآخرين، وتُراجَع البلاغات للسلامة فقط.</p></div>
+    <div id="t-nafs" class="tab-view" style="display:none">
+      <div class="nafs-banner"><h3>نَفَس 🌙</h3><p>اكتب لِمن في خاطرك. مجهول للآخرين، وتُراجَع البلاغات للسلامة فقط.</p></div>
       <div class="composer">
         <p style="font-size:.78rem;color:var(--muted);margin-bottom:.4rem">أكتب لِـ:</p>
         <div class="persona-row" id="personas">
-          <button class="persona sel" data-p="نفسي">نفسي</button>
-          <button class="persona" data-p="صديق">صديق</button>
-          <button class="persona" data-p="حبيب الغائب">حبيب غائب</button>
-          <button class="persona" data-p="والدي">والدي</button>
-          <button class="persona" data-p="والدتي">والدتي</button>
-          <button class="persona" data-p="شخص رحل">شخص رحل</button>
+          <button class="persona sel" data-p="نفسي">نفسي</button><button class="persona" data-p="صديق">صديق</button>
+          <button class="persona" data-p="حبيب غائب">حبيب غائب</button><button class="persona" data-p="والدي">والدي</button>
+          <button class="persona" data-p="والدتي">والدتي</button><button class="persona" data-p="شخص رحل">شخص رحل</button>
           <button class="persona" data-p="المستقبل">المستقبل</button>
         </div>
         <textarea id="nafsText" class="field" rows="3" placeholder="اكتب رسالتك..." style="margin-bottom:.3rem"></textarea>
-        <div class="moods" id="moods">
-          <button class="mood" data-m="😢">😢</button><button class="mood" data-m="❤️">❤️</button>
-          <button class="mood" data-m="😂">😂</button><button class="mood sel" data-m="🤍">🤍</button>
-          <button class="mood" data-m="😮">😮</button>
-        </div>
-        <div class="share-toggle">
-          <div class="opt sel" id="sh-pub" onclick="setShare(true)">عامة (يراها الأعضاء)</div>
-          <div class="opt" id="sh-prv" onclick="setShare(false)">خاصة لي فقط</div>
-        </div>
+        <div class="moods" id="moods"><button class="mood" data-m="😢">😢</button><button class="mood" data-m="❤️">❤️</button><button class="mood" data-m="😂">😂</button><button class="mood sel" data-m="🤍">🤍</button><button class="mood" data-m="😮">😮</button></div>
+        <div class="share-toggle"><div class="opt sel" id="sh-pub" onclick="setShare(true)">عامة</div><div class="opt" id="sh-prv" onclick="setShare(false)">خاصة لي</div></div>
         <button class="btn btn-primary btn-block" onclick="postNafs()">انشر</button>
       </div>
       <div id="nafsFeed"></div>
     </div>
-
-    <!-- رسائل -->
-    <div id="t-messages" class="tab-view">
+    <div id="t-messages" class="tab-view" style="display:none">
       <div id="threads"><h2 style="font-size:1.3rem;margin-bottom:.8rem">رسائلك</h2></div>
-      <div id="chatView" class="hidden">
+      <div id="chatView" style="display:none">
         <button class="link-btn" style="width:auto;text-align:right" onclick="closeChat()">→ رجوع</button>
-        <p class="muted center" style="font-size:.74rem;margin:.3rem 0">أول ٣٠ رسالة مجانية بعد القبول المتبادل، بعدها كل رسالة بعملة.</p>
+        <p class="muted center" style="font-size:.74rem;margin:.3rem 0">أول ٣٠ رسالة مجانية بعد القبول المتبادل.</p>
         <div class="chat-box">
           <div class="watermark" id="wm"></div>
           <div class="chat-inner">
-            <div class="chat-head"><span>عضو موثّق · ٢٨ · عمّان</span><span class="muted" style="font-size:.72rem">٢٨ رسالة متبقية</span></div>
+            <div class="chat-head"><span>عضو موثّق · ٢٨ · عمّان</span><span class="muted" style="font-size:.72rem">٢٨ متبقية</span></div>
             <div class="msgs" id="msgs"></div>
-            <div class="chat-foot">
-              <p class="chat-note">يُمنع تبادل وسائل التواصل الخارجية.</p>
-              <div class="chat-input-row">
-                <input id="msgInput" class="chat-input" placeholder="اكتب رسالتك..." />
-                <button class="btn btn-primary btn-sm" onclick="sendMsg()">إرسال</button>
-              </div>
+            <div class="chat-foot"><p class="chat-note">يُمنع تبادل وسائل التواصل الخارجية.</p>
+              <div class="chat-input-row"><input id="msgInput" class="chat-input" placeholder="اكتب رسالتك..." /><button class="btn btn-primary btn-sm" onclick="sendMsg()">إرسال</button></div>
             </div>
           </div>
         </div>
       </div>
     </div>
-
-    <!-- حسابي -->
-    <div id="t-profile" class="tab-view">
-      <div class="profile-head">
-        <div class="profile-ava" id="pAva">أ</div>
-        <h2 style="font-size:1.3rem" id="pName">حسابي</h2>
-        <p class="muted" style="font-size:.85rem">عضو موثّق · عمّان</p>
-      </div>
+    <div id="t-profile" class="tab-view" style="display:none">
+      <div class="profile-head"><div class="profile-ava">أ</div><h2 style="font-size:1.3rem">حسابي</h2><p class="muted" style="font-size:.85rem">عضو موثّق · عمّان</p></div>
       <div class="level-card">
         <div style="display:flex;justify-content:space-between;font-size:.85rem"><span style="color:var(--ink)">المستوى ٣</span><span class="muted">٤٢٠ / ٧٠٠ نقطة</span></div>
         <div class="level-bar"><span></span></div>
-        <p class="muted" style="font-size:.76rem">اكسب نقاط بالمشاركة، فتح البطاقات، والدعوات — وارتقِ بمستوى حسابك.</p>
+        <p class="muted" style="font-size:.76rem">اكسب نقاط بالمشاركة والدعوات وارتقِ بمستواك.</p>
       </div>
       <div class="card" style="padding:1rem;margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between">
-        <div><p style="color:var(--ink);font-size:.9rem">ادعُ أصدقاءك 🎁</p><p class="muted" style="font-size:.76rem">احصل على نقاط ومزايا مجانية لكل صديق ينضمّ</p></div>
+        <div><p style="color:var(--ink);font-size:.9rem">ادعُ أصدقاءك 🎁</p><p class="muted" style="font-size:.76rem">نقاط ومزايا لكل صديق ينضمّ</p></div>
         <button class="btn btn-soft btn-sm" onclick="copyInvite()">نسخ الرابط</button>
       </div>
-      <div class="vip-cta">
-        <h3>باقة النخبة ✨</h3>
-        <p style="font-size:.82rem;opacity:.95;margin-bottom:.8rem">شارة ذهبية، فتحات مجانية، ومزايا حصرية</p>
-        <button class="btn btn-soft btn-sm" onclick="toast('شاشة الاشتراك تجهّز قريباً','ok')">عرض الباقة</button>
-      </div>
+      <div class="vip-cta"><h3>باقة النخبة ✨</h3><p style="font-size:.82rem;opacity:.95;margin-bottom:.8rem">شارة ذهبية ومزايا حصرية</p><button class="btn btn-soft btn-sm" onclick="toast('شاشة الاشتراك تجهّز قريباً','ok')">عرض الباقة</button></div>
       <div class="card">
         <div class="setting" onclick="toast('تعديل الاسم','ok')"><span class="s-l"><span class="em">✏️</span> تعديل الاسم</span><span class="chev">‹</span></div>
-        <div class="setting" onclick="toast('تغيير الصورة','ok')"><span class="s-l"><span class="em">🖼️</span> الصورة الشخصية</span><span class="chev">‹</span></div>
+        <div class="setting" onclick="toast('الصورة الشخصية','ok')"><span class="s-l"><span class="em">🖼️</span> الصورة الشخصية</span><span class="chev">‹</span></div>
         <div class="setting" onclick="toast('من يرى صورتي؟','ok')"><span class="s-l"><span class="em">👁️</span> من يرى صورتي؟</span><span class="chev">‹</span></div>
-        <div class="setting" onclick="toast('السيرة الذاتية','ok')"><span class="s-l"><span class="em">📝</span> السيرة والاهتمامات</span><span class="chev">‹</span></div>
         <div class="setting" onclick="show('legal')"><span class="s-l"><span class="em">📜</span> الخصوصية والشروط</span><span class="chev">‹</span></div>
         <div class="setting" onclick="logout()"><span class="s-l"><span class="em">🚪</span> تسجيل الخروج</span><span class="chev">‹</span></div>
       </div>
     </div>
   </div>
-
   <nav class="tabbar">
     <button id="nav-world" class="active" onclick="appTab('world')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>عالم</button>
     <button id="nav-nafs" onclick="appTab('nafs')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3c4 4 6 7 6 10a6 6 0 0 1-12 0c0-3 2-6 6-10z"/></svg>نَفَس</button>
@@ -409,153 +314,100 @@ textarea.field{resize:vertical}
   </nav>
 </section>
 
-<!-- بوابة الإدارة (سرّية: تُفتح عبر الرابط السرّي فقط) -->
-<section id="adminLogin" class="view screen">
+<!-- نافذة إعادة تعيين كلمة المرور (تظهر فقط من رابط الإيميل) -->
+<div id="resetOverlay" class="overlay" style="display:none">
   <div class="card auth-card">
-    <p class="center eyebrow" style="margin-bottom:.4rem">لوحة التحكم</p>
-    <h2 class="center" style="margin-bottom:1.2rem">بوابة الإدارة</h2>
-    <input id="adminEmail" type="email" class="field" placeholder="بريد الإدارة" />
-    <input id="adminPass" type="password" class="field" placeholder="كلمة المرور" />
-    <button class="btn btn-primary btn-block" onclick="loginAdmin()">دخول آمن</button>
-    <button class="link-btn" onclick="show('landing')">عودة</button>
+    <h2 class="center" style="margin-bottom:.8rem">كلمة مرور جديدة</h2>
+    <input id="newPass" type="password" class="field" placeholder="كلمة المرور الجديدة" />
+    <button class="btn btn-primary btn-block" onclick="setNewPassword()">حفظ</button>
   </div>
-</section>
-
-<section id="admin" class="view">
-  <div class="admin-wrap">
-    <aside class="admin-aside">
-      <p class="admin-brand">لوحة الإدارة</p>
-      <button class="anav active" onclick="adminPanel('overview',this)">نظرة عامة</button>
-      <button class="anav" onclick="adminPanel('kyc',this)">توثيق الهوية</button>
-      <button class="anav" onclick="adminPanel('flags',this)">بلاغات</button>
-      <button class="anav" onclick="adminPanel('nafs',this)">منشورات نَفَس</button>
-      <button class="anav" onclick="adminPanel('users',this)">المستخدمون</button>
-      <button class="link-btn" style="text-align:right;margin-top:1.2rem" onclick="logout()">خروج</button>
-    </aside>
-    <main class="admin-main">
-      <div class="admin-top"><h2 id="adminTitle" style="font-size:1.4rem">نظرة عامة</h2><span class="audit-badge">● كل فتح محادثة يُسجَّل</span></div>
-      <div id="p-overview" class="panel">
-        <div class="kpi-grid">
-          <div class="card" style="padding:1.1rem"><p class="kpi-label">متصل الآن</p><p class="kpi">—</p></div>
-          <div class="card" style="padding:1.1rem"><p class="kpi-label">الأعضاء</p><p class="kpi">—</p></div>
-          <div class="card" style="padding:1.1rem"><p class="kpi-label">VIP</p><p class="kpi">—</p></div>
-          <div class="card" style="padding:1.1rem"><p class="kpi-label">بانتظار التوثيق</p><p class="kpi">—</p></div>
-        </div>
-        <div class="card" style="padding:1.2rem"><p style="color:var(--ink);margin-bottom:.5rem">آخر الأحداث</p><p class="placeholder">تظهر بعد ربط البيانات.</p></div>
-      </div>
-      <div id="p-kyc" class="panel hidden"><div class="card placeholder" style="padding:1.2rem">طابور التحقق — يظهر بعد الربط.</div></div>
-      <div id="p-flags" class="panel hidden"><div class="card placeholder" style="padding:1.2rem">لا بلاغات بعد.</div></div>
-      <div id="p-nafs" class="panel hidden"><div class="card placeholder" style="padding:1.2rem">مراجعة منشورات نَفَس العامة قبل/بعد النشر.</div></div>
-      <div id="p-users" class="panel hidden"><div class="card placeholder" style="padding:1.2rem">قائمة المستخدمين — تظهر بعد الربط.</div></div>
-    </main>
-  </div>
-</section>
+</div>
 
 <script>
-const SUPABASE_URL='https://rswhfjancylsmplmolfg.supabase.co';
-const SUPABASE_KEY='sb_publishable_i9WV2kpwREDCKGxk5NnhGA_PAbl-KBo';
-const ADMIN_HASH='#cp-9b3f';           // الرابط السرّي للإدارة
-const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let authMode='login',nafsMood='🤍',nafsPersona='نفسي',nafsPublic=true;
-let obData={};
+// إنشاء العميل بأمان (لا يكسر الصفحة لو تأخّر تحميل المكتبة)
+let db=null;
+try{ db = supabase.createClient('https://rswhfjancylsmplmolfg.supabase.co','sb_publishable_i9WV2kpwREDCKGxk5NnhGA_PAbl-KBo'); }
+catch(e){ console.warn('Supabase load issue', e); }
 
+let nafsMood='🤍', nafsPersona='نفسي', nafsPublic=true, obData={};
 function toast(m,t){const e=document.createElement('div');e.className='toast '+(t||'');e.textContent=m;document.getElementById('toasts').appendChild(e);setTimeout(()=>{e.style.opacity='0';e.style.transition='opacity .3s';setTimeout(()=>e.remove(),300)},3200);}
-function back(){history.back();}
 function val(id){return document.getElementById(id).value.trim();}
 
-function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
+// إظهار/إخفاء بالـ inline (يشتغل حتى لو ما تحمّل التصميم)
+function show(id){document.querySelectorAll('.view').forEach(v=>v.style.display='none');const t=document.getElementById(id);t.style.display='block';t.classList.remove('show-anim');void t.offsetWidth;t.classList.add('show-anim');window.scrollTo(0,0);}
 function showApp(tab){show('appShell');appTab(tab||'world');}
 function appTab(name){
-  document.querySelectorAll('.tab-view').forEach(v=>v.classList.remove('active'));
-  document.getElementById('t-'+name).classList.add('active');
+  document.querySelectorAll('.tab-view').forEach(v=>v.style.display='none');
+  document.getElementById('t-'+name).style.display='block';
   document.querySelectorAll('.tabbar button').forEach(b=>b.classList.remove('active'));
   document.getElementById('nav-'+name).classList.add('active');
   document.getElementById('appTitle').textContent={world:'عالم',nafs:'نَفَس',messages:'رسائل',profile:'حسابي'}[name];
   if(name==='world')buildPeople(); if(name==='nafs')buildNafs(); if(name==='messages')buildThreads();
   window.scrollTo(0,0);
 }
-function authTab(t){authMode=t;const r=(t==='reg');
-  document.getElementById('regFields').classList.toggle('hidden',!r);
-  document.getElementById('forgotLink').classList.toggle('hidden',r);
-  document.getElementById('authBtn').textContent=r?'إنشاء الحساب':'دخول';
-  document.getElementById('tabReg').classList.toggle('active',r);
-  document.getElementById('tabLogin').classList.toggle('active',!r);}
 
 // مصادقة
-async function submitAuth(){
-  const email=val('authEmail'),pass=document.getElementById('authPass').value;
+async function doRegister(){
+  if(!db)return toast('مشكلة بالاتصال، تأكد من الإنترنت','err');
+  const email=val('regEmail'),pass=document.getElementById('regPass').value;
   if(!email||!pass)return toast('اكتب البريد وكلمة المرور','err');
-  if(authMode==='reg'){
-    if(!document.getElementById('regAgree').checked)return toast('لازم توافق على الشروط','err');
-    const {data,error}=await db.auth.signUp({email,password:pass});
-    if(error)return toast(error.message,'err');
-    if(!data.session){const r=await db.auth.signInWithPassword({email,password:pass});if(!r.data.session)return toast('فعّل "بدون تحقق" من إعدادات Supabase ثم أعد المحاولة','err');}
-    showOnboarding();
-  } else {await doLogin(email,pass);}
+  if(!document.getElementById('regAgree').checked)return toast('لازم توافق على الشروط','err');
+  const {data,error}=await db.auth.signUp({email,password:pass});
+  if(error)return toast(error.message,'err');
+  if(!data.session){const r=await db.auth.signInWithPassword({email,password:pass});
+    if(!r.data.session)return toast('أوقف "Confirm email" من إعدادات Supabase ثم أعد المحاولة','err');}
+  showOnboarding();
 }
-async function doLogin(email,pass){
-  const {error}=await db.auth.signInWithPassword({email,password:pass});
-  if(error)return toast('بيانات الدخول غير صحيحة','err');
-  const {data:role}=await db.rpc('current_staff_role');
-  if(role)show('admin');else showApp('world');
-}
-async function loginAdmin(){
-  const email=val('adminEmail'),pass=document.getElementById('adminPass').value;
+async function doLogin(){
+  if(!db)return toast('مشكلة بالاتصال، تأكد من الإنترنت','err');
+  const email=val('loginEmail'),pass=document.getElementById('loginPass').value;
   if(!email||!pass)return toast('اكتب البريد وكلمة المرور','err');
   const {error}=await db.auth.signInWithPassword({email,password:pass});
   if(error)return toast('بيانات الدخول غير صحيحة','err');
-  const {data:role}=await db.rpc('current_staff_role');
-  if(role)show('admin');else toast('هذا الحساب ليس ضمن الطاقم','err');
+  showApp('world');
 }
-async function forgotPassword(){const email=val('authEmail');if(!email)return toast('اكتب بريدك أولاً','err');
+async function forgotPassword(){
+  if(!db)return; const email=val('loginEmail'); if(!email)return toast('اكتب بريدك أولاً','err');
   const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin});
-  if(error)return toast(error.message,'err');toast('أرسلنا رابط إعادة التعيين على بريدك','ok');}
-async function setNewPassword(){const p=document.getElementById('newPass').value;if(!p)return toast('اكتب كلمة المرور','err');
-  const {error}=await db.auth.updateUser({password:p});if(error)return toast(error.message,'err');toast('تم التحديث','ok');show('auth');authTab('login');}
-async function logout(){await db.auth.signOut();show('landing');}
+  if(error)return toast(error.message,'err'); toast('أرسلنا رابط إعادة التعيين على بريدك','ok');
+}
+async function setNewPassword(){
+  const p=document.getElementById('newPass').value; if(!p)return toast('اكتب كلمة المرور','err');
+  const {error}=await db.auth.updateUser({password:p}); if(error)return toast(error.message,'err');
+  document.getElementById('resetOverlay').style.display='none'; toast('تم التحديث','ok'); show('login');
+}
+async function logout(){ if(db)await db.auth.signOut(); show('landing'); toast('تم تسجيل الخروج','ok'); }
 
 // التهيئة
 function showOnboarding(){show('onboarding');obGo(1);}
-function obGo(n){document.querySelectorAll('.ob-step').forEach(s=>s.classList.add('hidden'));document.getElementById('ob'+n).classList.remove('hidden');document.getElementById('obBar').style.width=(n*20)+'%';}
-function pick(el,k){el.parentElement.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel'));el.classList.add('sel');if(k==='g')obData.gender=el.dataset.g;}
-async function obBasics(){
-  obData.age=parseInt(val('obAge'))||null;obData.nationality=val('obNat');obData.country_of_residence=val('obRes');
-  try{const {data:{user}}=await db.auth.getUser();
-    await db.from('profiles').update({gender:obData.gender,age:obData.age,nationality:obData.nationality,country_of_residence:obData.country_of_residence}).eq('id',user.id);
-  }catch(e){}
-  obGo(3);
-}
-async function obAbout(){
-  try{const {data:{user}}=await db.auth.getUser();
-    await db.from('profiles').update({purpose_statement:val('obPurpose'),bio:val('obBio')}).eq('id',user.id);
-  }catch(e){}
-  obGo(4);
-}
+function obGo(n){document.querySelectorAll('.ob-step').forEach(s=>s.style.display='none');document.getElementById('ob'+n).style.display='block';document.getElementById('obBar').style.width=(n*20)+'%';}
+function pick(el){el.parentElement.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel'));el.classList.add('sel');obData.gender=el.dataset.g;}
+async function obBasics(){obData.age=parseInt(val('obAge'))||null;obData.nationality=val('obNat');obData.country_of_residence=val('obRes');
+  try{const {data:{user}}=await db.auth.getUser();await db.from('profiles').update({gender:obData.gender,age:obData.age,nationality:obData.nationality,country_of_residence:obData.country_of_residence}).eq('id',user.id);}catch(e){}
+  obGo(3);}
+async function obAbout(){try{const {data:{user}}=await db.auth.getUser();await db.from('profiles').update({purpose_statement:val('obPurpose'),bio:val('obBio')}).eq('id',user.id);}catch(e){}obGo(4);}
 function pickFile(input,which){if(input.files[0]){obData[which]=input.files[0];document.getElementById(which==='id'?'upId':'upSelfie').classList.add('done');}}
-async function obKyc(){
-  if(!obData.id||!obData.selfie)return toast('ارفع صورة الهوية والسيلفي','err');
-  try{
-    const {data:{user}}=await db.auth.getUser();
+async function obKyc(){if(!obData.id||!obData.selfie)return toast('ارفع صورة الهوية والسيلفي','err');
+  try{const {data:{user}}=await db.auth.getUser();
     await db.storage.from('verification-docs').upload(`${user.id}/id.jpg`,obData.id,{upsert:true});
     await db.storage.from('live-selfies').upload(`${user.id}/selfie.jpg`,obData.selfie,{upsert:true});
     await db.from('verification_docs').insert({user_id:user.id,id_card_url:`${user.id}/id.jpg`,live_selfie_url:`${user.id}/selfie.jpg`});
-  }catch(e){toast('تم الحفظ محلياً — تأكد من إعداد الحاويات','ok');}
-  obGo(5);
-}
+  }catch(e){toast('تم الحفظ — تأكد من إعداد الحاويات','ok');}
+  obGo(5);}
 function obFinish(){showApp('world');}
 
 // عالم
-const people=[{n:'ل',age:28,city:'عمّان',on:true,vip:true},{n:'م',age:31,city:'إربد',on:false,vip:false},{n:'ر',age:26,city:'الزرقاء',on:true,vip:false},{n:'س',age:33,city:'عمّان',on:false,vip:true},{n:'ن',age:29,city:'العقبة',on:true,vip:false},{n:'ج',age:27,city:'مادبا',on:false,vip:false}];
+const people=[{n:'ل',age:28,city:'عمّان',on:true,vip:true},{n:'م',age:31,city:'إربد',on:false},{n:'ر',age:26,city:'الزرقاء',on:true},{n:'س',age:33,city:'عمّان',vip:true},{n:'ن',age:29,city:'العقبة',on:true},{n:'ج',age:27,city:'مادبا'}];
 function buildPeople(){const el=document.getElementById('people');if(el.childElementCount)return;
-  el.innerHTML=people.map(p=>`<div class="person"><div class="top">${p.on?'<span class="dot"></span>':''}${p.vip?'<span class="vip">VIP</span>':''}<div class="ava">${p.n}</div></div><div class="pbody"><div class="pname"><span>عضو موثّق</span><span style="color:var(--rose)">${p.age}</span></div><p class="pmeta">${p.city}</p><button class="heart" onclick="toast('أرسلنا طلب تعارف 🤍 — بانتظار القبول','ok')">معجب · أريد التعرّف</button></div></div>`).join('');}
+  el.innerHTML=people.map(p=>`<div class="person"><div class="top">${p.on?'<span class="dot"></span>':''}${p.vip?'<span class="vip">VIP</span>':''}<div class="ava">${p.n}</div></div><div class="pbody"><div class="pname"><span>عضو موثّق</span><span style="color:var(--rose)">${p.age}</span></div><p class="pmeta">${p.city}</p><button class="heart" onclick="toast('أرسلنا طلب تعارف 🤍','ok')">معجب · أريد التعرّف</button></div></div>`).join('');}
 
 // نفس
-let nafsPosts=[{m:'😢',to:'إلى شخص رحل',t:'كل عام وأنت في قلبي، رغم البعد.',time:'قبل ساعة'},{m:'❤️',to:'إلى المستقبل',t:'أتمنى أن أجد من يفهم صمتي قبل كلامي.',time:'قبل ٣ ساعات'}];
+let nafsPosts=[{m:'😢',to:'شخص رحل',t:'كل عام وأنت في قلبي، رغم البعد.',time:'قبل ساعة'},{m:'❤️',to:'المستقبل',t:'أتمنى أن أجد من يفهم صمتي قبل كلامي.',time:'قبل ٣ ساعات'}];
 document.getElementById('moods').addEventListener('click',e=>{const b=e.target.closest('.mood');if(!b)return;document.querySelectorAll('.mood').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');nafsMood=b.dataset.m;});
 document.getElementById('personas').addEventListener('click',e=>{const b=e.target.closest('.persona');if(!b)return;document.querySelectorAll('.persona').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');nafsPersona=b.dataset.p;});
-function setShare(pub){nafsPublic=pub;document.getElementById('sh-pub').classList.toggle('sel',pub);document.getElementById('sh-prv').classList.toggle('sel',!pub);}
-function buildNafs(){document.getElementById('nafsFeed').innerHTML=nafsPosts.map(p=>`<div class="secret"><div class="sto">إلى ${p.to.replace('إلى ','')}</div><div class="shead"><span class="smood">${p.m}</span><span class="stime">${p.time} · مجهول</span></div><p>${p.t}</p><div class="react"><button>😢 ${Math.floor(Math.random()*9)}</button><button>❤️ ${Math.floor(Math.random()*9)}</button><button>🤍 ${Math.floor(Math.random()*9)}</button></div></div>`).join('');}
-function postNafs(){const t=document.getElementById('nafsText').value.trim();if(!t)return toast('اكتب شيئاً أولاً','err');
+function setShare(p){nafsPublic=p;document.getElementById('sh-pub').classList.toggle('sel',p);document.getElementById('sh-prv').classList.toggle('sel',!p);}
+function buildNafs(){document.getElementById('nafsFeed').innerHTML=nafsPosts.map(p=>`<div class="secret"><div class="sto">إلى ${p.to}</div><div class="shead"><span class="smood">${p.m}</span><span class="stime">${p.time} · مجهول</span></div><p>${p.t}</p><div class="react"><button>😢 ${Math.floor(Math.random()*9)}</button><button>❤️ ${Math.floor(Math.random()*9)}</button><button>🤍 ${Math.floor(Math.random()*9)}</button></div></div>`).join('');}
+function postNafs(){const t=document.getElementById('nafsText').value.trim();if(!t)return toast('اكتب شيئاً','err');
   if(/(\+?\d[\d \-]{6,}\d)|(snap|insta|whats|واتس|سناب|رقمي)/i.test(t))return toast('يُمنع تبادل وسائل التواصل','err');
   if(nafsPublic)nafsPosts.unshift({m:nafsMood,to:nafsPersona,t,time:'الآن'});
   document.getElementById('nafsText').value='';buildNafs();toast(nafsPublic?'نُشر بهمسٍ مجهول 🌙':'حُفظ لك فقط 🤍','ok');}
@@ -563,27 +415,20 @@ function postNafs(){const t=document.getElementById('nafsText').value.trim();if(
 // رسائل
 function buildThreads(){const el=document.getElementById('threads');if(el.querySelector('.thread'))return;
   [{n:'ل',name:'عضو موثّق · عمّان',last:'أهلاً، شرفتني.'},{n:'ر',name:'عضو موثّق · الزرقاء',last:'مساء الخير.'}].forEach(i=>el.insertAdjacentHTML('beforeend',`<div class="thread" onclick="openChat()"><div class="ava">${i.n}</div><div class="tinfo"><div class="tname">${i.name}</div><div class="tlast">${i.last}</div></div></div>`));}
-function openChat(){document.getElementById('threads').classList.add('hidden');document.getElementById('chatView').classList.remove('hidden');
+function openChat(){document.getElementById('threads').style.display='none';document.getElementById('chatView').style.display='block';
   document.getElementById('wm').innerHTML=Array(40).fill('<span>'+new Date().toLocaleDateString()+'</span>').join('');
   document.getElementById('msgs').innerHTML='<div class="msg them">أهلاً، شرفتني.</div>';}
-function closeChat(){document.getElementById('chatView').classList.add('hidden');document.getElementById('threads').classList.remove('hidden');}
+function closeChat(){document.getElementById('chatView').style.display='none';document.getElementById('threads').style.display='block';}
 function sendMsg(){const i=document.getElementById('msgInput'),t=i.value.trim();if(!t)return;
   if(/(\+?\d[\d \-]{6,}\d)|(snap|insta|whats|واتس|سناب|رقمي)/i.test(t))return toast('يُمنع تبادل وسائل التواصل','err');
   const m=document.getElementById('msgs'),d=document.createElement('div');d.className='msg me';d.textContent=t;m.appendChild(d);m.scrollTop=m.scrollHeight;i.value='';}
-
 function copyInvite(){navigator.clipboard?.writeText(window.location.origin).then(()=>toast('تم نسخ رابط الدعوة 🎁','ok')).catch(()=>toast(window.location.origin,'ok'));}
 
-// أدمن
-function adminPanel(p,btn){document.querySelectorAll('.panel').forEach(x=>x.classList.add('hidden'));document.getElementById('p-'+p).classList.remove('hidden');
-  document.getElementById('adminTitle').textContent={overview:'نظرة عامة',kyc:'توثيق الهوية',flags:'بلاغات',nafs:'منشورات نَفَس',users:'المستخدمون'}[p];
-  document.querySelectorAll('.anav').forEach(n=>n.classList.remove('active'));if(btn)btn.classList.add('active');}
-
-// بدء: حفظ الجلسة + الرابط السرّي للإدارة
+// بدء التشغيل
 (async function init(){
-  db.auth.onAuthStateChange((e)=>{if(e==='PASSWORD_RECOVERY')show('reset');});
-  const {data:{session}}=await db.auth.getSession();
-  if(session){const {data:role}=await db.rpc('current_staff_role');if(role)show('admin');else showApp('world');}
-  else if(location.hash===ADMIN_HASH){show('adminLogin');}
+  if(!db)return;
+  db.auth.onAuthStateChange((e)=>{ if(e==='PASSWORD_RECOVERY') document.getElementById('resetOverlay').style.display='grid'; });
+  try{ const {data:{session}}=await db.auth.getSession(); if(session) showApp('world'); }catch(e){}
 })();
 </script>
 </body>
